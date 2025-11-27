@@ -1,0 +1,117 @@
+@page "/"
+@rendermode InteractiveServer
+@inject IJSRuntime JSRuntime
+@inject NavigationManager Navigation
+
+@* Main MDI-style Interface Page *@
+
+<PageTitle>Student Management System</PageTitle>
+
+<div class="mdi-container">
+    @* Mobile Overlay *@
+    <div class="mobile-overlay" @onclick="CloseMobileSidebar"></div>
+    
+    @* Left Sidebar with Menu *@
+    <div class="sidebar" id="main-sidebar">
+        <div class="sidebar-header">
+            <RadzenIcon Icon="school" Style="font-size: 2rem; margin-bottom: 0.5rem;" />
+            <h4>Student System</h4>
+        </div>
+
+        <!-- Radzen PanelMenu Sidebar -->
+        <RadzenPanelMenu class="rz-panel-menu">
+            <RadzenPanelMenuItem Text="Dashboard" Icon="dashboard" Click="@(() => OpenModule("StudentProfile"))" />
+
+            <RadzenPanelMenuItem Text="Student Information" Icon="person" Expanded="true">
+                <RadzenPanelMenuItem Text="Student Profile" Icon="account_circle" Click="@(() => OpenModule("StudentProfile"))" />
+                <RadzenPanelMenuItem Text="Student Behavior" Icon="psychology_alt" Click="@(() => OpenModule("StudentBehavior"))" />
+                <RadzenPanelMenuItem Text="Student Schedule" Icon="schedule" Click="@(() => OpenModule("StudentSchedule"))" />
+                <RadzenPanelMenuItem Text="Student Fees" Icon="payments" Click="@(() => OpenModule("StudentFees"))" />
+                <RadzenPanelMenuItem Text="Student Attendance" Icon="event_available" Click="@(() => OpenModule("StudentAttendance"))" />
+                <RadzenPanelMenuItem Text="Register Student" Icon="note_add" Click="@(() => OpenModule("RegisterStudent"))" />
+                <RadzenPanelMenuItem Text="All Students" Icon="note_add" Click="@(() => OpenModule("AllStudents"))" />
+            </RadzenPanelMenuItem>
+        </RadzenPanelMenu>
+
+        @* Footer Info *@
+        <div class="sidebar-footer">
+            <RadzenText TextStyle="TextStyle.Caption" class="text-muted">
+                Windows Open: @windowManager?.GetOpenWindowCount()
+            </RadzenText>
+        </div>
+    </div>
+
+    @* Main Content Area - Desktop workspace for floating windows *@
+    <div class="desktop-workspace with-taskbar">
+        @* Welcome Message (shown when no windows are open) *@
+        @if (windowManager?.GetOpenWindowCount() == 0)
+        {
+            <div class="welcome-message">
+                <RadzenIcon Icon="window" Style="font-size: 4rem; color: #ccc; margin-bottom: 1rem;" />
+                <RadzenText TextStyle="TextStyle.H4" class="text-muted">
+                    Student Management System
+                </RadzenText>
+                <RadzenText TextStyle="TextStyle.Body1" class="text-muted">
+                    Select a menu item from the sidebar to open a window
+                </RadzenText>
+                <div class="mt-4">
+                    <RadzenText TextStyle="TextStyle.Caption" class="text-muted">
+                        Multiple windows can be opened simultaneously
+                    </RadzenText>
+                </div>
+            </div>
+        }
+
+        @* Window Manager - Renders all floating windows *@
+        <WindowManager @ref="windowManager" OnMobileSidebarToggle="ToggleMobileSidebar" />
+    </div>
+</div>
+
+@code {
+    // Reference to the WindowManager component
+    private WindowManager? windowManager;
+    
+    // Mobile sidebar state
+    private bool isMobileSidebarOpen = false;
+
+    // Removed MDB accordion initialization; returning to Radzen components
+
+    /// <summary>
+    /// Opens a module window by name.
+    /// Delegates to the WindowManager component.
+    /// </summary>
+    private async Task OpenModule(string moduleName)
+    {
+        if (windowManager != null)
+        {
+            await windowManager.OpenModule(moduleName);
+            
+            // Close mobile sidebar after opening a module
+            if (isMobileSidebarOpen)
+            {
+                await CloseMobileSidebar();
+            }
+        }
+    }
+    
+    /// <summary>
+    /// Close mobile sidebar
+    /// </summary>
+    private async Task CloseMobileSidebar()
+    {
+        isMobileSidebarOpen = false;
+        await JSRuntime.InvokeVoidAsync("windowManager.toggleMobileSidebar", false);
+        StateHasChanged();
+    }
+    
+    /// <summary>
+    /// Toggle mobile sidebar (called from WindowManager)
+    /// </summary>
+    public async Task ToggleMobileSidebar(bool isOpen)
+    {
+        isMobileSidebarOpen = isOpen;
+        await JSRuntime.InvokeVoidAsync("windowManager.toggleMobileSidebar", isOpen);
+        StateHasChanged();
+    }
+}
+

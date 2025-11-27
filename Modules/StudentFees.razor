@@ -1,0 +1,198 @@
+@* Student Fees Module - Grid showing fee payments and status *@
+@rendermode InteractiveServer
+
+<BaseModule ModuleTitle="Student Fees" ActionButtons="@actionButtons">
+    @* Fee Summary Card *@
+    <RadzenCard class="mt-3 mb-3">
+        <RadzenStack Orientation="Orientation.Horizontal" Gap="2rem" AlignItems="AlignItems.Center">
+            <div>
+                <RadzenText TextStyle="TextStyle.Overline" class="mb-0">Total Outstanding</RadzenText>
+                <RadzenText TextStyle="TextStyle.H5" class="mt-0" Style="color: #d32f2f;">
+                    $@totalOutstanding.ToString("N2")
+                </RadzenText>
+            </div>
+            <div>
+                <RadzenText TextStyle="TextStyle.Overline" class="mb-0">Total Paid</RadzenText>
+                <RadzenText TextStyle="TextStyle.H5" class="mt-0" Style="color: #388e3c;">
+                    $@totalPaid.ToString("N2")
+                </RadzenText>
+            </div>
+            <div>
+                <RadzenText TextStyle="TextStyle.Overline" class="mb-0">Total Amount</RadzenText>
+                <RadzenText TextStyle="TextStyle.H5" class="mt-0">
+                    $@totalAmount.ToString("N2")
+                </RadzenText>
+            </div>
+        </RadzenStack>
+    </RadzenCard>
+
+    @* Fees Grid *@
+    <RadzenDataGrid Data="@feeItems" 
+                    TItem="FeeItem" 
+                    AllowPaging="true" 
+                    PageSize="10"
+                    AllowSorting="true">
+        <Columns>
+            @* Term Column *@
+            <RadzenDataGridColumn TItem="FeeItem" 
+                                  Property="Term" 
+                                  Title="Term"
+                                  Width="140px" />
+
+            @* Fee Type Column *@
+            <RadzenDataGridColumn TItem="FeeItem" 
+                                  Property="FeeType" 
+                                  Title="Fee Type"
+                                  Width="180px" />
+
+            @* Amount Column *@
+            <RadzenDataGridColumn TItem="FeeItem" 
+                                  Property="Amount" 
+                                  Title="Amount"
+                                  Width="120px">
+                <Template Context="fee">
+                    $@fee.Amount.ToString("N2")
+                </Template>
+            </RadzenDataGridColumn>
+
+            @* Due Date Column *@
+            <RadzenDataGridColumn TItem="FeeItem" 
+                                  Property="DueDate" 
+                                  Title="Due Date"
+                                  Width="130px">
+                <Template Context="fee">
+                    @fee.DueDate.ToString("MM/dd/yyyy")
+                </Template>
+            </RadzenDataGridColumn>
+
+            @* Status Column *@
+            <RadzenDataGridColumn TItem="FeeItem" 
+                                  Property="Status" 
+                                  Title="Status"
+                                  Width="120px">
+                <Template Context="fee">
+                    <RadzenBadge BadgeStyle="@GetStatusBadgeStyle(fee.Status)" 
+                                 Text="@fee.Status" />
+                </Template>
+            </RadzenDataGridColumn>
+
+            @* Action Column *@
+            <RadzenDataGridColumn TItem="FeeItem" 
+                                  Title="Action"
+                                  Width="120px"
+                                  Sortable="false">
+                <Template Context="fee">
+                    @if (fee.Status == "Outstanding")
+                    {
+                        <RadzenButton Text="Pay" 
+                                      ButtonStyle="ButtonStyle.Success" 
+                                      Size="ButtonSize.Small"
+                                      Click="@(() => PayFee(fee))" />
+                    }
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </RadzenDataGrid>
+</BaseModule>
+
+@code {
+    // Dummy fee data
+    private List<FeeItem> feeItems = new List<FeeItem>
+    {
+        new FeeItem 
+        { 
+            Term = "Fall 2024", 
+            FeeType = "Tuition", 
+            Amount = 2500.00m, 
+            DueDate = new DateTime(2024, 9, 1), 
+            Status = "Paid" 
+        },
+        new FeeItem 
+        { 
+            Term = "Fall 2024", 
+            FeeType = "Books & Materials", 
+            Amount = 350.00m, 
+            DueDate = new DateTime(2024, 9, 15), 
+            Status = "Paid" 
+        },
+        new FeeItem 
+        { 
+            Term = "Winter 2025", 
+            FeeType = "Tuition", 
+            Amount = 2500.00m, 
+            DueDate = new DateTime(2025, 1, 10), 
+            Status = "Outstanding" 
+        },
+        new FeeItem 
+        { 
+            Term = "Winter 2025", 
+            FeeType = "Lab Fees", 
+            Amount = 150.00m, 
+            DueDate = new DateTime(2025, 1, 15), 
+            Status = "Outstanding" 
+        },
+        new FeeItem 
+        { 
+            Term = "Spring 2025", 
+            FeeType = "Tuition", 
+            Amount = 2500.00m, 
+            DueDate = new DateTime(2025, 4, 1), 
+            Status = "Pending" 
+        }
+    };
+
+    // Calculate totals
+    private decimal totalOutstanding => feeItems.Where(f => f.Status == "Outstanding").Sum(f => f.Amount);
+    private decimal totalPaid => feeItems.Where(f => f.Status == "Paid").Sum(f => f.Amount);
+    private decimal totalAmount => feeItems.Sum(f => f.Amount);
+
+    // Action button for making payment
+    private RenderFragment actionButtons => 
+        @<RadzenButton Text="Pay All Outstanding" 
+                      ButtonStyle="ButtonStyle.Success" 
+                      Icon="payment" 
+                      Click="@PayAllOutstanding" 
+                      Disabled="@(totalOutstanding == 0)" />;
+
+    // Pay individual fee
+    private void PayFee(FeeItem fee)
+    {
+        fee.Status = "Paid";
+        Console.WriteLine($"Paid fee: {fee.FeeType} - ${fee.Amount}");
+        StateHasChanged();
+    }
+
+    // Pay all outstanding fees
+    private void PayAllOutstanding()
+    {
+        foreach (var fee in feeItems.Where(f => f.Status == "Outstanding"))
+        {
+            fee.Status = "Paid";
+        }
+        Console.WriteLine($"Paid all outstanding fees: ${totalOutstanding}");
+        StateHasChanged();
+    }
+
+    // Get badge style based on status
+    private BadgeStyle GetStatusBadgeStyle(string status)
+    {
+        return status switch
+        {
+            "Paid" => BadgeStyle.Success,
+            "Outstanding" => BadgeStyle.Danger,
+            "Pending" => BadgeStyle.Warning,
+            _ => BadgeStyle.Secondary
+        };
+    }
+
+    // Fee item data model
+    private class FeeItem
+    {
+        public string Term { get; set; } = string.Empty;
+        public string FeeType { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public DateTime DueDate { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+}
+

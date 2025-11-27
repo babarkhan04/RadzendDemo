@@ -1,0 +1,633 @@
+@* WindowManager - Manages all open windows (open, close, track state) *@
+@rendermode InteractiveServer
+@using RadzendDemo.Models
+@using Microsoft.JSInterop
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
+
+@* Render all open windows *@
+@{
+    var minimizedWindows = openWindows.Where(w => w.IsMinimized).ToList();
+    var visibleWindows = openWindows.Where(w => !w.IsMinimized).ToList();
+}
+
+<head>
+    <!-- Font Awesome CDN first -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+@* Render visible (non-minimized) windows *@
+@foreach (var window in visibleWindows)
+{
+    <WindowContainer WindowId="@window.Id"
+                     Title="@window.Title"
+                     OnClose="@(() => CloseWindow(window.Id))"
+                     OnActivate="@HandleWindowActivate"
+                     OnMinimize="@(() => MinimizeWindow(window.Id))"
+                     IsActive="@window.IsActive"
+                     IsMinimized="@window.IsMinimized"
+                     AutoSize="@window.AutoSize"
+                     ModuleType="@window.ModuleType"
+                     MinimizedStackIndex="0">
+        @window.Content
+    </WindowContainer>
+}
+
+@* Render minimized windows with stacking *@
+@for (int i = 0; i < minimizedWindows.Count; i++)
+{
+    var window = minimizedWindows[i];
+    <WindowContainer WindowId="@window.Id"
+                     Title="@window.Title"
+                     OnClose="@(() => CloseWindow(window.Id))"
+                     OnActivate="@HandleWindowActivate"
+                     OnMinimize="@(() => MinimizeWindow(window.Id))"
+                     IsActive="@window.IsActive"
+                     IsMinimized="@window.IsMinimized"
+                     AutoSize="@window.AutoSize"
+                     ModuleType="@window.ModuleType"
+                     MinimizedStackIndex="@i">
+        @window.Content
+    </WindowContainer>
+}
+
+@* Mobile Hamburger Menu *@
+<button class="mobile-menu-toggle" @onclick="ToggleMobileMenu" aria-label="Toggle Menu">
+    <i class="@(isMobileMenuOpen ? "fas fa-times" : "fas fa-bars")"></i>
+</button>
+
+@* Mobile Overlay *@
+<div class="mobile-overlay @(isMobileMenuOpen ? "active" : "")" @onclick="CloseMobileMenu"></div>
+
+@* Taskbar component - shows all windows including minimized ones (hidden on mobile) *@
+@if (openWindows.Any())
+{
+    <Taskbar Windows="@openWindows" 
+             OnWindowRestore="@RestoreWindow"
+             OnWindowClose="@CloseWindow" />
+}
+
+@* Mobile Window Navigation *@
+@if (openWindows.Any())
+{
+    <div class="mobile-window-nav">
+        <div class="mobile-window-tabs">
+            @foreach (var window in openWindows)
+            {
+                <div class="mobile-window-tab @(window.IsActive ? "active" : "")" 
+                     @onclick="() => SwitchToWindow(window.Id)"
+                     @ontouchstart="() => HandleTouchStart(window.Id)"
+                     @ontouchend="() => HandleTouchEnd(window.Id)">
+                    @window.Title
+                    <button class="btn btn-sm ms-2" @onclick:stopPropagation="true" @onclick="() => CloseWindow(window.Id)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@* Swipe Indicators *@
+<div class="swipe-indicator left @(showLeftSwipe ? "show" : "")">
+    <i class="fas fa-chevron-left"></i> Previous
+</div>
+<div class="swipe-indicator right @(showRightSwipe ? "show" : "")">
+    Next <i class="fas fa-chevron-right"></i>
+</div>
+
+@code {
+    // List of currently open windows
+    private List<Models.WindowInfo> openWindows = new();
+
+    // Counter for generating unique window IDs
+    private int windowCounter = 0;
+
+    // Reference to active window for z-index management
+    private string? activeWindowId = null;
+
+    /// <summary>
+    /// Opens a new window with the specified title and content.
+    /// If a window with the same title already exists, brings it to front instead.
+    /// </summary>
+    public async Task OpenWindow(string title, RenderFragment content, string componentName = "", string moduleType = "default", bool autoSize = true)
+    {
+        // Check if window with this title already exists
+        var existingWindow = openWindows.FirstOrDefault(w => w.Title == title);
+        if (existingWindow != null)
+        {
+            // Window already open, restore if minimized and bring to front
+            if (existingWindow.IsMinimized)
+            {
+                await RestoreWindow(existingWindow.Id);
+            }
+            else
+            {
+                await SetActiveWindow(existingWindow.Id);
+            }
+            return;
+        }
+
+        // Create new window
+        var windowId = $"window_{windowCounter++}";
+        var windowInfo = new Models.WindowInfo
+        {
+            Id = windowId,
+            Title = title,
+            Content = content,
+            ComponentName = componentName,
+            IsActive = true,
+            ZIndex = GetNextZIndex(),
+            AutoSize = autoSize,
+            ModuleType = moduleType
+        };
+
+        openWindows.Add(windowInfo);
+        await SetActiveWindow(windowId);
+        StateHasChanged();
+        _ = SaveStateAsync(); // Fire and forget
+    }
+
+    /// <summary>
+    /// Opens a module window based on module name.
+    /// This is a helper method for common module types.
+    /// </summary>
+    public async Task OpenModule(string moduleName)
+    {
+        RenderFragment content = moduleName switch
+        {
+            "StudentProfile" => @<RadzendDemo.Modules.StudentProfile />,
+            "StudentBehavior" => @<RadzendDemo.Modules.StudentBehavior />,
+            "StudentSchedule" => @<RadzendDemo.Modules.StudentSchedule />,
+            "StudentFees" => @<RadzendDemo.Modules.StudentFees />,
+            "StudentAttendance" => @<RadzendDemo.Modules.StudentAttendance />,
+            "RegisterStudent" => @<RadzendDemo.Modules.RegisterStudent />,
+            "AllStudents" => @<RadzendDemo.Modules.AllStudents />,
+            _ => @<div>Module @moduleName not found</div>
+        };
+
+        // Determine module type for auto-sizing
+        var moduleType = moduleName switch
+        {
+            "StudentProfile" => "form",
+            "StudentBehavior" => "grid",
+            "StudentSchedule" => "grid",
+            "StudentFees" => "grid",
+            "StudentAttendance" => "grid",
+            "RegisterStudent" => "grid",
+            _ => "default"
+        };
+
+        // Format title with spaces for display
+        var title = System.Text.RegularExpressions.Regex.Replace(moduleName, "([a-z])([A-Z])", "$1 $2");
+        await OpenWindow(title, content, moduleName, moduleType, true);
+    }
+
+    /// <summary>
+    /// Closes a window by its ID.
+    /// </summary>
+    private async Task CloseWindow(string windowId)
+    {
+        var window = openWindows.FirstOrDefault(w => w.Id == windowId);
+        if (window != null)
+        {
+            openWindows.Remove(window);
+            
+            // If closing active window, set next window as active
+            if (activeWindowId == windowId)
+            {
+                var nextWindow = openWindows.FirstOrDefault(w => !w.IsMinimized);
+                if (nextWindow != null)
+                {
+                    await SetActiveWindow(nextWindow.Id);
+                }
+                else
+                {
+                    activeWindowId = null;
+                }
+            }
+            
+            StateHasChanged();
+            _ = SaveStateAsync(); // Fire and forget
+        }
+    }
+
+    /// <summary>
+    /// Handles window activation (when a window is clicked).
+    /// Ensures only one window is marked as active and restores if minimized.
+    /// </summary>
+    private async Task HandleWindowActivate(string windowId)
+    {
+        var window = openWindows.FirstOrDefault(w => w.Id == windowId);
+        if (window != null && window.IsMinimized)
+        {
+            window.IsMinimized = false;
+        }
+        await SetActiveWindow(windowId);
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Minimizes a window to the taskbar.
+    /// </summary>
+    private async Task MinimizeWindow(string windowId)
+    {
+        var window = openWindows.FirstOrDefault(w => w.Id == windowId);
+        if (window != null)
+        {
+            window.IsMinimized = true;
+            window.IsActive = false;
+            
+            // Set next non-minimized window as active
+            var nextWindow = openWindows.FirstOrDefault(w => !w.IsMinimized && w.Id != windowId);
+            if (nextWindow != null)
+            {
+                await SetActiveWindow(nextWindow.Id);
+            }
+            else
+            {
+                activeWindowId = null;
+            }
+            
+            StateHasChanged();
+            _ = SaveStateAsync(); // Fire and forget
+        }
+    }
+
+    /// <summary>
+    /// Restores a window (from taskbar or mobile) and brings it to front.
+    /// Always un-minimizes; no toggle behaviour.
+    /// </summary>
+    private async Task RestoreWindow(string windowId)
+    {
+        var window = openWindows.FirstOrDefault(w => w.Id == windowId);
+        if (window == null)
+            return;
+
+        // 1. Always un-minimize when restoring
+        window.IsMinimized = false;
+
+        // 2. Make this the only active window
+        foreach (var w in openWindows)
+        {
+            w.IsActive = (w.Id == windowId);
+        }
+
+        // 3. Update z-index and track active id
+        window.ZIndex = GetNextZIndex();
+        activeWindowId = windowId;
+
+        // 4. CRITICAL: Force immediate UI update BEFORE JS operations
+        StateHasChanged();
+
+        // 5. Sync with JS (desktop + mobile)
+        try
+        {
+            // Check if mobile
+            var isMobile = await JSRuntime.InvokeAsync<bool>("windowManager.isMobileDevice");
+            
+            if (isMobile)
+            {
+                // On mobile, switch to this window FIRST (handles visibility)
+                await JSRuntime.InvokeVoidAsync("windowManager.switchMobileWindow", windowId);
+            }
+            
+            // Then bring to front in DOM (works for both mobile and desktop)
+            await JSRuntime.InvokeVoidAsync("windowManager.bringToFront", windowId);
+
+            // Trigger layout recalculation
+            await JSRuntime.InvokeVoidAsync("windowManager.triggerResize");
+        }
+        catch
+        {
+            // Handle JS interop errors gracefully
+        }
+
+        _ = SaveStateAsync(); // Fire and forget
+    }
+
+
+    /// <summary>
+    /// Sets the active window and updates z-index.
+    /// </summary>
+    private async Task SetActiveWindow(string windowId)
+    {
+        // Clear active state from all windows
+        foreach (var win in openWindows)
+        {
+            win.IsActive = false;
+        }
+
+        // Set new active window
+        var activeWindow = openWindows.FirstOrDefault(w => w.Id == windowId);
+        if (activeWindow != null)
+        {
+            activeWindow.IsActive = true;
+            activeWindow.ZIndex = GetNextZIndex();
+            activeWindowId = windowId;
+            
+            // Also call JavaScript bringToFront to ensure DOM Z-index is updated
+            try
+            {
+                await JSRuntime.InvokeVoidAsync("windowManager.bringToFront", windowId);
+                await JSRuntime.InvokeVoidAsync("windowManager.triggerResize");
+            }
+            catch
+            {
+                // Handle JS interop errors gracefully
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the next available z-index for window layering.
+    /// </summary>
+    private int GetNextZIndex()
+    {
+        return openWindows.Any() ? openWindows.Max(w => w.ZIndex) + 1 : 1000;
+    }
+
+    /// <summary>
+    /// Gets the count of currently open windows.
+    /// </summary>
+    public int GetOpenWindowCount()
+    {
+        return openWindows.Count;
+    }
+
+    /// <summary>
+    /// Gets the count of visible (non-minimized) windows.
+    /// </summary>
+    public int GetVisibleWindowCount()
+    {
+        return openWindows.Count(w => !w.IsMinimized);
+    }
+
+    /// <summary>
+    /// Closes all windows.
+    /// </summary>
+    public void CloseAllWindows()
+    {
+        openWindows.Clear();
+        activeWindowId = null;
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Gets all open windows for taskbar display.
+    /// </summary>
+    public IReadOnlyList<Models.WindowInfo> GetAllWindows()
+    {
+        return openWindows.AsReadOnly();
+    }
+
+    /// <summary>
+    /// Component initialization - load persisted window states.
+    /// </summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadWindowManagerState();
+            
+            // Initialize mobile features
+            var dotNetRef = DotNetObjectReference.Create(this);
+            await JSRuntime.InvokeVoidAsync("windowManager.initializeMobile", dotNetRef);
+            
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>
+    /// Save window manager state to localStorage.
+    /// </summary>
+    private async Task SaveWindowManagerState()
+    {
+        try
+        {
+            var windowsData = openWindows.Select(w => new
+            {
+                w.Id,
+                w.Title,
+                w.ComponentName,
+                w.IsMinimized,
+                w.IsActive,
+                w.ZIndex,
+                w.Left,
+                w.Top,
+                w.Width,
+                w.Height,
+                w.IsMaximized
+            }).ToArray();
+
+            await JSRuntime.InvokeVoidAsync("windowManager.saveWindowManagerState", windowsData);
+        }
+        catch (Exception ex)
+        {
+            // Handle persistence errors gracefully
+            Console.WriteLine($"Error saving window manager state: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Load window manager state from localStorage.
+    /// </summary>
+    private async Task LoadWindowManagerState()
+    {
+        try
+        {
+            var savedState = await JSRuntime.InvokeAsync<object>("windowManager.loadWindowManagerState");
+            if (savedState != null)
+            {
+                // For now, we'll skip auto-restoration to avoid complexity with RenderFragment content
+                // This could be enhanced in the future to restore specific module windows
+                Console.WriteLine("Window manager state found but auto-restoration is not implemented yet.");
+            }
+        }
+        catch (Exception ex)
+        {
+            // Handle persistence errors gracefully
+            Console.WriteLine($"Error loading window manager state: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Save state whenever window state changes.
+    /// </summary>
+    private async Task SaveStateAsync()
+    {
+        await SaveWindowManagerState();
+    }
+
+    /// <summary>
+    /// Dispose resources.
+    /// </summary>
+    public async ValueTask DisposeAsync()
+    {
+        await SaveWindowManagerState();
+    }
+
+    // ===========================
+    // Mobile-Specific Variables
+    // ===========================
+
+    private bool isMobileMenuOpen = false;
+    private bool showLeftSwipe = false;
+    private bool showRightSwipe = false;
+    private string? touchStartWindowId = null;
+    private DateTime touchStartTime;
+    
+    // EventCallback for mobile sidebar toggle
+    [Parameter] public EventCallback<bool> OnMobileSidebarToggle { get; set; }
+
+    // ===========================
+    // Mobile Navigation Methods
+    // ===========================
+
+    /// <summary>
+    /// Toggle mobile menu visibility
+    /// </summary>
+    private async Task ToggleMobileMenu()
+    {
+        isMobileMenuOpen = !isMobileMenuOpen;
+        
+        // Update sidebar class via JavaScript
+        await JSRuntime.InvokeVoidAsync("windowManager.toggleMobileSidebar", isMobileMenuOpen);
+        
+        // Notify parent component if available
+        if (OnMobileSidebarToggle.HasDelegate)
+        {
+            await OnMobileSidebarToggle.InvokeAsync(isMobileMenuOpen);
+        }
+        
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Close mobile menu
+    /// </summary>
+    private async Task CloseMobileMenu()
+    {
+        if (isMobileMenuOpen)
+        {
+            isMobileMenuOpen = false;
+            await JSRuntime.InvokeVoidAsync("windowManager.toggleMobileSidebar", false);
+            StateHasChanged();
+        }
+    }
+
+    /// <summary>
+    /// Switch to a specific window (mobile navigation)
+    /// </summary>
+    private async Task SwitchToWindow(string windowId)
+    {
+        var window = openWindows.FirstOrDefault(w => w.Id == windowId);
+        if (window == null)
+            return;
+
+        // If window is minimized, restore it properly
+        if (window.IsMinimized)
+        {
+            await RestoreWindow(windowId);
+        }
+        else
+        {
+            await SetActiveWindow(windowId);
+        }
+        
+        // Close mobile menu if open
+        if (isMobileMenuOpen)
+        {
+            await CloseMobileMenu();
+        }
+    }
+
+    /// <summary>
+    /// Handle touch start for swipe detection
+    /// </summary>
+    private void HandleTouchStart(string windowId)
+    {
+        touchStartWindowId = windowId;
+        touchStartTime = DateTime.Now;
+    }
+
+    /// <summary>
+    /// Handle touch end for swipe detection
+    /// </summary>
+    private async Task HandleTouchEnd(string windowId)
+    {
+        if (touchStartWindowId == windowId)
+        {
+            var touchDuration = DateTime.Now - touchStartTime;
+            
+            // If touch was quick (less than 200ms), treat as tap
+            if (touchDuration.TotalMilliseconds < 200)
+            {
+                await SwitchToWindow(windowId);
+            }
+        }
+        
+        touchStartWindowId = null;
+    }
+
+    /// <summary>
+    /// Navigate to previous window (mobile swipe left)
+    /// </summary>
+    [JSInvokable]
+    public async Task NavigateToPreviousWindow()
+    {
+        if (!openWindows.Any()) return;
+
+        var currentIndex = openWindows.FindIndex(w => w.IsActive);
+        var previousIndex = currentIndex > 0 ? currentIndex - 1 : openWindows.Count - 1;
+        
+        await SetActiveWindow(openWindows[previousIndex].Id);
+        
+        // Show swipe indicator
+        showLeftSwipe = true;
+        StateHasChanged();
+        
+        // Hide indicator after delay
+        await Task.Delay(1000);
+        showLeftSwipe = false;
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Navigate to next window (mobile swipe right)
+    /// </summary>
+    [JSInvokable]
+    public async Task NavigateToNextWindow()
+    {
+        if (!openWindows.Any()) return;
+
+        var currentIndex = openWindows.FindIndex(w => w.IsActive);
+        var nextIndex = currentIndex < openWindows.Count - 1 ? currentIndex + 1 : 0;
+        
+        await SetActiveWindow(openWindows[nextIndex].Id);
+        
+        // Show swipe indicator
+        showRightSwipe = true;
+        StateHasChanged();
+        
+        // Hide indicator after delay
+        await Task.Delay(1000);
+        showRightSwipe = false;
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Check if device is mobile (based on screen width)
+    /// </summary>
+    private async Task<bool> IsMobileDevice()
+    {
+        try
+        {
+            return await JSRuntime.InvokeAsync<bool>("windowManager.isMobileDevice");
+        }
+        catch
+        {
+            return false;
+        }
+    }
+}

@@ -1,0 +1,40 @@
+@using Radzen
+@inject DialogService DialogService
+
+<div class="schedule-detail-card">
+    <div class="schedule-detail-header">
+        <div class="schedule-detail-title">@Title</div>
+        <div class="schedule-detail-subtitle">
+            @Day • @(Period == 0 ? "Break" : $"Period {Period}") @if (Period != 0 && !string.IsNullOrWhiteSpace(Time)) {<text> • @Time</text>}
+        </div>
+    </div>
+
+    <div class="schedule-detail-meta">
+        <span class="meta-badge">Teacher: @Teacher</span>
+        <span class="meta-badge">Room: @Room</span>
+        <span class="meta-badge">@Track</span>
+        <span class="meta-badge">@Term</span>
+    </div>
+
+    <div class="schedule-detail-body">
+        <div class="detail-row"><span class="detail-label">Summary:</span>@Description</div>
+    </div>
+
+    <div class="schedule-detail-footer">
+        <div class="schedule-detail-actions">
+            <RadzenButton Text="Close" ButtonStyle="ButtonStyle.Secondary" Click="@(() => DialogService.Close())" />
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Day { get; set; } = string.Empty;
+    [Parameter] public int Period { get; set; }
+    [Parameter] public string Teacher { get; set; } = string.Empty;
+    [Parameter] public string Room { get; set; } = string.Empty;
+    [Parameter] public string Description { get; set; } = string.Empty;
+    [Parameter] public string Track { get; set; } = string.Empty;
+    [Parameter] public string Term { get; set; } = string.Empty;
+    [Parameter] public string Time { get; set; } = string.Empty;
+}

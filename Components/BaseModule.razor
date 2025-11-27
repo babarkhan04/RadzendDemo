@@ -1,0 +1,47 @@
+@* BaseModule - Shared layout for all module forms *@
+
+<div class="module-container">
+    @* Module Title Bar *@
+    @if (!string.IsNullOrEmpty(ModuleTitle))
+    {
+        <div class="module-header">
+            <h3>@ModuleTitle</h3>
+        </div>
+    }
+
+    @* Action Buttons Area (if provided) *@
+    @if (ActionButtons != null)
+    {
+        <div class="module-actions">
+            @ActionButtons
+        </div>
+    }
+
+    @* Main Content Body *@
+    <div class="module-body">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    /// <summary>
+    /// Title displayed at the top of the module.
+    /// </summary>
+    [Parameter]
+    public string ModuleTitle { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Action buttons to display in the action bar (e.g., Save, Reset, Add).
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ActionButtons { get; set; }
+
+    /// <summary>
+    /// Main content of the module (forms, grids, etc.).
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+}
+

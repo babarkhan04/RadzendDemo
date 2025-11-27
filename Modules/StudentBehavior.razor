@@ -1,0 +1,143 @@
+@* Student Behavior Module - Grid with behavior incidents *@
+@rendermode InteractiveServer
+
+<BaseModule ModuleTitle="Student Behavior" ActionButtons="@actionButtons">
+    @* Behavior Incidents Grid *@
+    <RadzenDataGrid Data="@incidents" 
+                    TItem="BehaviorIncident" 
+                    AllowPaging="true" 
+                    PageSize="10"
+                    AllowSorting="true"
+                    class="mt-3">
+        <Columns>
+            @* Date Column *@
+            <RadzenDataGridColumn TItem="BehaviorIncident" 
+                                  Property="Date" 
+                                  Title="Date"
+                                  Width="140px">
+                <Template Context="incident">
+                    @incident.Date.ToString("MM/dd/yyyy")
+                </Template>
+            </RadzenDataGridColumn>
+
+            @* Incident Description Column *@
+            <RadzenDataGridColumn TItem="BehaviorIncident" 
+                                  Property="Incident" 
+                                  Title="Incident Description" />
+
+            @* Severity Column *@
+            <RadzenDataGridColumn TItem="BehaviorIncident" 
+                                  Property="Severity" 
+                                  Title="Severity"
+                                  Width="120px">
+                <Template Context="incident">
+                    <RadzenBadge BadgeStyle="@GetSeverityBadgeStyle(incident.Severity)" 
+                                 Text="@incident.Severity" />
+                </Template>
+            </RadzenDataGridColumn>
+
+            @* Reported By Column *@
+            <RadzenDataGridColumn TItem="BehaviorIncident" 
+                                  Property="ReportedBy" 
+                                  Title="Reported By"
+                                  Width="150px" />
+
+            @* Action Taken Column *@
+            <RadzenDataGridColumn TItem="BehaviorIncident" 
+                                  Property="ActionTaken" 
+                                  Title="Action Taken" />
+        </Columns>
+    </RadzenDataGrid>
+</BaseModule>
+
+@code {
+    // Dummy behavior incidents data
+    private List<BehaviorIncident> incidents = new List<BehaviorIncident>
+    {
+        new BehaviorIncident 
+        { 
+            Date = DateTime.Now.AddDays(-10), 
+            Incident = "Late to class", 
+            Severity = "Minor", 
+            ReportedBy = "Ms. Johnson",
+            ActionTaken = "Verbal warning"
+        },
+        new BehaviorIncident 
+        { 
+            Date = DateTime.Now.AddDays(-15), 
+            Incident = "Disrupting class", 
+            Severity = "Moderate", 
+            ReportedBy = "Mr. Smith",
+            ActionTaken = "Parent contacted"
+        },
+        new BehaviorIncident 
+        { 
+            Date = DateTime.Now.AddDays(-20), 
+            Incident = "Fighting in hallway", 
+            Severity = "Major", 
+            ReportedBy = "Principal Davis",
+            ActionTaken = "3-day suspension"
+        },
+        new BehaviorIncident 
+        { 
+            Date = DateTime.Now.AddDays(-25), 
+            Incident = "Missing homework", 
+            Severity = "Minor", 
+            ReportedBy = "Mrs. Brown",
+            ActionTaken = "After-school detention"
+        },
+        new BehaviorIncident 
+        { 
+            Date = DateTime.Now.AddDays(-30), 
+            Incident = "Inappropriate language", 
+            Severity = "Moderate", 
+            ReportedBy = "Mr. Wilson",
+            ActionTaken = "Behavior contract signed"
+        }
+    };
+
+    // Action button for adding new record
+    private RenderFragment actionButtons => 
+        @<RadzenButton Text="Add Record" 
+                      ButtonStyle="ButtonStyle.Success" 
+                      Icon="add_circle_outline" 
+                      Click="@AddRecord" />;
+
+    // Add new behavior record
+    private void AddRecord()
+    {
+        var newIncident = new BehaviorIncident
+        {
+            Date = DateTime.Now,
+            Incident = "New incident",
+            Severity = "Minor",
+            ReportedBy = "Staff",
+            ActionTaken = "To be determined"
+        };
+        incidents.Insert(0, newIncident);
+        StateHasChanged();
+    }
+
+    // Get badge style based on severity
+    private BadgeStyle GetSeverityBadgeStyle(string severity)
+    {
+        return severity switch
+        {
+            "Minor" => BadgeStyle.Info,
+            "Moderate" => BadgeStyle.Warning,
+            "Major" => BadgeStyle.Danger,
+            _ => BadgeStyle.Secondary
+        };
+    }
+
+    // Behavior incident data model
+    private class BehaviorIncident
+    {
+        public DateTime Date { get; set; }
+        public string Incident { get; set; } = string.Empty;
+        public string Severity { get; set; } = string.Empty;
+        public string ReportedBy { get; set; } = string.Empty;
+        public string ActionTaken { get; set; } = string.Empty;
+    }
+}
+

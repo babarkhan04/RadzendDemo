@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <link rel="stylesheet" href="_content/Radzen.Blazor/css/material-base.css" />
+    <!-- Material Design font and theme -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Material Icons for MDBootstrap -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="_content/Radzen.Blazor/css/material.css" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["RadzendDemo.styles.css"]" />
+    <ImportMap />
+    <script src="_content/Radzen.Blazor/Radzen.Blazor.js" defer></script>
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <script src="js/windowManager.js"></script>
+    <HeadOutlet />
+    <style>
+        #components-reconnect-modal {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 10000;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #components-reconnect-modal > div {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        #components-reconnect-modal h5 {
+            margin: 0 0 1rem 0;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <Routes />
+    <div id="components-reconnect-modal" style="display: none;">
+        <div>
+            <h5>Connection lost</h5>
+            <p>Attempting to reconnect...</p>
+        </div>
+    </div>
+    <script src="_framework/blazor.web.js"></script>
+    <script>
+        Blazor.start({
+            reconnectionHandler: {
+                onConnectionDown: () => {
+                    document.getElementById('components-reconnect-modal').style.display = 'flex';
+                },
+                onConnectionUp: () => {
+                    document.getElementById('components-reconnect-modal').style.display = 'none';
+                    window.location.reload();
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,249 @@
+@rendermode InteractiveServer
+@inject DialogService DialogService
+
+<BaseModule ModuleTitle="Student Schedule" ActionButtons="@actionButtons">
+    <RadzenStack Orientation="Orientation.Vertical" Gap="1rem">
+        @* Filters (Track, Term) *@
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="1rem">
+            <RadzenLabel Text="Track" Style="min-width: 56px;" />
+            <RadzenDropDown Data="@trackOptions"
+                            Value="@selectedTrack"
+                            Change="@(args => OnTrackChanged(Convert.ToString(args)))"
+                            Style="width: 280px;" />
+
+            <RadzenLabel Text="Term" Style="min-width: 56px; margin-left: 1rem;" />
+            <RadzenDropDown Data="@termOptions"
+                            Value="@selectedTerm"
+                            Change="@(args => OnTermChanged(Convert.ToString(args)))"
+                            Style="width: 160px;" />
+        </RadzenStack>
+
+        @* Weekly Schedule Grid: Days across top, eight periods per day, Break after Period 4 *@
+        <RadzenCard Style="padding: 1.5rem;">
+            <RadzenText TextStyle="TextStyle.H6" Style="margin-bottom: 1rem; color: #667eea;">Weekly Schedule</RadzenText>
+            <div class="schedule-scroll">
+                <div class="schedule-grid">
+                    <div class="schedule-grid-label">&nbsp;</div>
+                    @foreach (var day in daysOfWeek)
+                    {
+                        <div class="schedule-grid-header">@day</div>
+                    }
+
+                @for (int r = 0; r < periodLabels.Length; r++)
+                {
+                    <div class="schedule-grid-label">@periodLabels[r]</div>
+                    @foreach (var day in daysOfWeek)
+                    {
+                        if (r == BreakRowIndex)
+                        {
+                            <div class="schedule-grid-break" @onclick="() => OnBreakClick(day)">Break</div>
+                        }
+                        else
+                        {
+                            var periodNumber = r < BreakRowIndex ? r + 1 : r; // map row index to period 1..8
+                            var cellText = GetCellText(day, periodNumber);
+                            var isEmpty = string.IsNullOrWhiteSpace(cellText);
+                            <div class="schedule-grid-cell @(isEmpty ? "empty" : "filled")" @onclick="() => OnCellClick(day, periodNumber)">
+                                @if (!isEmpty)
+                                {
+                                    <div class="schedule-item">@((MarkupString)cellText.Replace("\n", "<br/>"))</div>
+                                }
+                            </div>
+                        }
+                    }
+                }
+                </div>
+            </div>
+        </RadzenCard>
+    </RadzenStack>
+</BaseModule>
+
+@code {
+    // Filters
+    private List<string> trackOptions = new() { "Elementary 24-25 (Orange)", "Middle 24-25 (Blue)" };
+    private string selectedTrack = "Elementary 24-25 (Orange)";
+    private List<string> termOptions = new() { "Term 1", "Term 2" };
+    private string selectedTerm = "Term 1";
+
+    // Grid configuration and data
+    private readonly string[] daysOfWeek = new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" };
+    private readonly string[] periodLabels = new[] { "Period 1", "Period 2", "Period 3", "Period 4", "Break", "Period 5", "Period 6", "Period 7", "Period 8" };
+    private const int BreakRowIndex = 4; // zero-based index of "Break" row
+    private Dictionary<string, Dictionary<int, string>> scheduleByDayPeriod = new();
+
+    protected override void OnInitialized()
+    {
+        BuildPeriodGrid();
+    }
+
+    private void OnTrackChanged(string? newTrack)
+    {
+        selectedTrack = newTrack ?? selectedTrack;
+        BuildPeriodGrid();
+        StateHasChanged();
+    }
+
+    private void OnTermChanged(string? newTerm)
+    {
+        selectedTerm = newTerm ?? selectedTerm;
+        BuildPeriodGrid();
+        StateHasChanged();
+    }
+
+    private void BuildPeriodGrid()
+    {
+        // Initialize blank schedule map for Mon–Fri, Periods 1..8
+        scheduleByDayPeriod = daysOfWeek.ToDictionary(
+            d => d,
+            d => Enumerable.Range(1, 8).ToDictionary(p => p, p => string.Empty)
+        );
+
+        // Sample entries to demonstrate layout; can be replaced with real data
+        scheduleByDayPeriod["Monday"][1] = "English Language Arts 7 (415)\nMs. Roberts • Room 415";
+        scheduleByDayPeriod["Monday"][2] = "Computers 7 (418)\nMr. Davis • Room 418";
+        scheduleByDayPeriod["Monday"][3] = "Science\nDr. Williams • Lab A";
+
+        scheduleByDayPeriod["Tuesday"][1] = "Physical Education\nCoach Thompson • Gym";
+        scheduleByDayPeriod["Tuesday"][2] = "Mathematics\nMr. Anderson • Room 101";
+        scheduleByDayPeriod["Tuesday"][5] = "Music\nMr. Davis • Music Hall";
+
+        scheduleByDayPeriod["Wednesday"][3] = "English Language Arts 7 (415)\nMs. Roberts • Room 415";
+
+        scheduleByDayPeriod["Thursday"][3] = "English Language Arts 7 (415)\nMs. Roberts • Room 415";
+
+        scheduleByDayPeriod["Friday"][1] = "Computers 7 (418)\nMr. Davis • Room 418";
+        scheduleByDayPeriod["Friday"][3] = "Mathematics\nMr. Anderson • Room 101";
+        scheduleByDayPeriod["Friday"][5] = "Study Hall\nVarious • Library";
+
+        // Simple track tweak: append "(Middle)" marker for Middle track
+        if (selectedTrack.Contains("Middle"))
+        {
+            foreach (var day in daysOfWeek)
+            {
+                foreach (var p in scheduleByDayPeriod[day].Keys.ToList())
+                {
+                    if (!string.IsNullOrWhiteSpace(scheduleByDayPeriod[day][p]))
+                    {
+                        scheduleByDayPeriod[day][p] += " (Middle)";
+                    }
+                }
+            }
+        }
+    }
+
+    private static DateTime StartOfWeek(DateTime dt, DayOfWeek start)
+    {
+        int diff = (7 + (dt.DayOfWeek - start)) % 7;
+        return dt.AddDays(-diff).Date;
+    }
+
+    private string GetCellText(string day, int period)
+    {
+        if (scheduleByDayPeriod.TryGetValue(day, out var periods) && periods.TryGetValue(period, out var val))
+        {
+            return val;
+        }
+        return string.Empty;
+    }
+
+    private RenderFragment actionButtons => 
+        @<RadzenButton Text="Refresh" 
+                      ButtonStyle="ButtonStyle.Info" 
+                      Icon="refresh" 
+                      Click="@(() => { BuildPeriodGrid(); StateHasChanged(); })" />;
+
+    // ================================
+    // Dialog: Cell Details (Mock Data)
+    // ================================
+    private readonly Dictionary<int, string> periodTimes = new()
+    {
+        {1, "08:30–09:15"}, {2, "09:15–10:00"}, {3, "10:00–10:45"}, {4, "10:45–11:30"},
+        {5, "12:00–12:45"}, {6, "12:45–13:30"}, {7, "13:30–14:15"}, {8, "14:15–15:00"}
+    };
+
+    private record ScheduleDetail(string Day, int Period, string Title, string Teacher, string Room, string Description, string Track, string Term, string Time);
+
+    private void OnCellClick(string day, int period)
+    {
+        var raw = GetCellText(day, period);
+        var parsed = ParseCellText(raw);
+        var detail = new ScheduleDetail(
+            Day: day,
+            Period: period,
+            Title: string.IsNullOrWhiteSpace(parsed.title) ? "Open Period" : parsed.title,
+            Teacher: string.IsNullOrWhiteSpace(parsed.teacher) ? "—" : parsed.teacher,
+            Room: string.IsNullOrWhiteSpace(parsed.room) ? "—" : parsed.room,
+            Description: BuildMockDescription(day, period, parsed.title),
+            Track: selectedTrack,
+            Term: selectedTerm,
+            Time: periodTimes.TryGetValue(period, out var time) ? time : "—"
+        );
+        ShowDetailDialog(detail);
+    }
+
+    private void OnBreakClick(string day)
+    {
+        var detail = new ScheduleDetail(
+            Day: day,
+            Period: 0,
+            Title: "Break",
+            Teacher: "—",
+            Room: "—",
+            Description: "Time to recharge. Hydrate, stretch, and prepare for the next period.",
+            Track: selectedTrack,
+            Term: selectedTerm,
+            Time: "11:30–12:00"
+        );
+        ShowDetailDialog(detail);
+    }
+
+    private (string title, string teacher, string room) ParseCellText(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return (string.Empty, string.Empty, string.Empty);
+        var lines = raw.Split('\n');
+        var title = lines.FirstOrDefault() ?? string.Empty;
+        var meta = lines.Skip(1).FirstOrDefault() ?? string.Empty;
+        string teacher = string.Empty, room = string.Empty;
+        if (!string.IsNullOrWhiteSpace(meta))
+        {
+            var parts = meta.Split('•');
+            if (parts.Length > 0) teacher = parts[0].Trim();
+            if (parts.Length > 1) room = parts[1].Trim().Replace("Room ", "");
+        }
+        return (title, teacher, room);
+    }
+
+    private string BuildMockDescription(string day, int period, string title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            return $"No class scheduled for {day}, {GetPeriodLabel(period)}. Use this time for review or assignments.";
+        }
+        return $"Overview: {title}. This session covers key topics, practice, and Q&A. Bring your notebook and any assigned materials. Mock data shown for demo purposes.";
+    }
+
+    private string GetPeriodLabel(int period) => period == 0 ? "Break" : $"Period {period}";
+
+    private void ShowDetailDialog(ScheduleDetail d)
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            ["Title"] = d.Title,
+            ["Day"] = d.Day,
+            ["Period"] = d.Period,
+            ["Teacher"] = d.Teacher,
+            ["Room"] = d.Room,
+            ["Description"] = d.Description,
+            ["Track"] = d.Track,
+            ["Term"] = d.Term,
+            ["Time"] = d.Time
+        };
+
+        DialogService.Open<StudentScheduleDetailDialog>("Details", parameters, new DialogOptions
+        {
+            CloseDialogOnOverlayClick = true,
+            ShowClose = true
+        });
+    }
+}
+

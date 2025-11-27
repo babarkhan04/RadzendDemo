@@ -1,0 +1,226 @@
+{
+  "ReportVersion": "2025.4.1",
+  "ReportGuid": "a1b2c3d4e5f6789012345678901234567890abcd",
+  "ReportName": "StudentAttendanceReport",
+  "ReportAlias": "Student Attendance Report",
+  "EngineVersion": "EngineV2",
+  "ReportUnit": "HundredthsOfInch",
+  "Dictionary": {
+    "DataSources": [
+      {
+        "Ident": "StiDataTableSource",
+        "Name": "Attendance",
+        "Alias": "Attendance",
+        "Columns": [
+          {
+            "Name": "Date",
+            "NameInSource": "Date",
+            "Alias": "Date",
+            "Type": "System.String"
+          },
+          {
+            "Name": "DayOfWeek",
+            "NameInSource": "DayOfWeek", 
+            "Alias": "DayOfWeek",
+            "Type": "System.String"
+          },
+          {
+            "Name": "Status",
+            "NameInSource": "Status",
+            "Alias": "Status", 
+            "Type": "System.String"
+          },
+          {
+            "Name": "TimeIn",
+            "NameInSource": "TimeIn",
+            "Alias": "TimeIn",
+            "Type": "System.String"
+          },
+          {
+            "Name": "Remarks",
+            "NameInSource": "Remarks",
+            "Alias": "Remarks",
+            "Type": "System.String"
+          }
+        ]
+      }
+    ]
+  },
+  "Pages": [
+    {
+      "Ident": "StiPage",
+      "Name": "Page1",
+      "Guid": "b1c2d3e4f5a6789012345678901234567890bcde",
+      "PageWidth": 8.27,
+      "PageHeight": 11.69,
+      "Watermark": {
+        "TextBrush": "solid:50,0,0,0"
+      },
+      "Margins": {
+        "Left": 0.39,
+        "Right": 0.39,
+        "Top": 0.39,
+        "Bottom": 0.39
+      },
+      "Components": [
+        {
+          "Ident": "StiPageHeaderBand",
+          "Name": "PageHeaderBand1",
+          "Guid": "c1d2e3f4a5b6789012345678901234567890cdef",
+          "ClientRectangle": "0,0.4,7.49,0.8",
+          "Components": [
+            {
+              "Ident": "StiText",
+              "Name": "Text1",
+              "Guid": "d1e2f3a4b5c6789012345678901234567890defa",
+              "ClientRectangle": "0,0,7.49,0.8",
+              "Text": {
+                "Value": "Student Attendance Report"
+              },
+              "HorAlignment": "Center",
+              "VertAlignment": "Center",
+              "Font": "Arial,16,Bold"
+            }
+          ]
+        },
+        {
+          "Ident": "StiHeaderBand",
+          "Name": "HeaderBand1",
+          "Guid": "e1f2a3b4c5d6789012345678901234567890efab",
+          "ClientRectangle": "0,1.6,7.49,0.4",
+          "Components": [
+            {
+              "Ident": "StiText",
+              "Name": "Text2",
+              "Guid": "f1a2b3c4d5e6789012345678901234567890fabc",
+              "ClientRectangle": "0,0,1.5,0.4",
+              "Text": {
+                "Value": "Date"
+              },
+              "HorAlignment": "Center",
+              "VertAlignment": "Center",
+              "Font": "Arial,10,Bold"
+            },
+            {
+              "Ident": "StiText",
+              "Name": "Text3",
+              "Guid": "a1b2c3d4e5f6789012345678901234567890abcd",
+              "ClientRectangle": "1.5,0,1.5,0.4",
+              "Text": {
+                "Value": "Day"
+              },
+              "HorAlignment": "Center",
+              "VertAlignment": "Center",
+              "Font": "Arial,10,Bold"
+            },
+            {
+              "Ident": "StiText",
+              "Name": "Text4",
+              "Guid": "b1c2d3e4f5a6789012345678901234567890bcde",
+              "ClientRectangle": "3,0,1.5,0.4",
+              "Text": {
+                "Value": "Status"
+              },
+              "HorAlignment": "Center",
+              "VertAlignment": "Center",
+              "Font": "Arial,10,Bold"
+            },
+            {
+              "Ident": "StiText",
+              "Name": "Text5",
+              "Guid": "c1d2e3f4a5b6789012345678901234567890cdef",
+              "ClientRectangle": "4.5,0,1.5,0.4",
+              "Text": {
+                "Value": "Time In"
+              },
+              "HorAlignment": "Center",
+              "VertAlignment": "Center",
+              "Font": "Arial,10,Bold"
+            },
+            {
+              "Ident": "StiText",
+              "Name": "Text6",
+              "Guid": "d1e2f3a4b5c6789012345678901234567890defa",
+              "ClientRectangle": "6,0,1.49,0.4",
+              "Text": {
+                "Value": "Remarks"
+              },
+              "HorAlignment": "Center",
+              "VertAlignment": "Center",
+              "Font": "Arial,10,Bold"
+            }
+          ]
+        },
+        {
+          "Ident": "StiDataBand",
+          "Name": "DataBand1",
+          "DataSourceName": "Attendance",
+          "Guid": "e1f2a3b4c5d6789012345678901234567890efab",
+          "ClientRectangle": "0,2.4,7.49,0.4",
+          "Components": [
+            {
+              "Ident": "StiText",
+              "Name": "Text7",
+              "Guid": "f1a2b3c4d5e6789012345678901234567890fabc",
+              "ClientRectangle": "0,0,1.5,0.4",
+              "Text": {
+                "Value": "{Attendance.Date}"
+              },
+              "HorAlignment": "Center",
+              "VertAlignment": "Center",
+              "Font": "Arial,10"
+            },
+            {
+              "Ident": "StiText",
+              "Name": "Text8",
+              "Guid": "a1b2c3d4e5f6789012345678901234567890abcd",
+              "ClientRectangle": "1.5,0,1.5,0.4",
+              "Text": {
+                "Value": "{Attendance.DayOfWeek}"
+              },
+              "HorAlignment": "Center",
+              "VertAlignment": "Center",
+              "Font": "Arial,10"
+            },
+            {
+              "Ident": "StiText",
+              "Name": "Text9",
+              "Guid": "b1c2d3e4f5a6789012345678901234567890bcde",
+              "ClientRectangle": "3,0,1.5,0.4",
+              "Text": {
+                "Value": "{Attendance.Status}"
+              },
+              "HorAlignment": "Center",
+              "VertAlignment": "Center",
+              "Font": "Arial,10"
+            },
+            {
+              "Ident": "StiText",
+              "Name": "Text10",
+              "Guid": "c1d2e3f4a5b6789012345678901234567890cdef",
+              "ClientRectangle": "4.5,0,1.5,0.4",
+              "Text": {
+                "Value": "{Attendance.TimeIn}"
+              },
+              "HorAlignment": "Center",
+              "VertAlignment": "Center",
+              "Font": "Arial,10"
+            },
+            {
+              "Ident": "StiText",
+              "Name": "Text11",
+              "Guid": "d1e2f3a4b5c6789012345678901234567890defa",
+              "ClientRectangle": "6,0,1.49,0.4",
+              "Text": {
+                "Value": "{Attendance.Remarks}"
+              },
+              "HorAlignment": "Center",
+              "VertAlignment": "Center",
+              "Font": "Arial,10"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+@* Student Profile Module - Form with student information fields *@
+@rendermode InteractiveServer
+
+<BaseModule ModuleTitle="Student Profile" ActionButtons="@actionButtons">
+    @* Profile Form using Radzen components *@
+    <RadzenCard class="mt-3">
+        <RadzenStack Gap="1rem">
+            @* Student Name *@
+            <div class="form-group">
+                <RadzenLabel Text="Full Name" Component="FullName" />
+                <RadzenTextBox Value="@student.FullName" ValueChanged="@((string val) => student.FullName = val)" Name="FullName" 
+                               Placeholder="Enter student full name" 
+                               Style="width: 100%;" />
+            </div>
+
+            @* Student ID *@
+            <div class="form-group">
+                <RadzenLabel Text="Student ID" Component="StudentID" />
+                <RadzenTextBox Value="@student.StudentID" ValueChanged="@((string val) => student.StudentID = val)" Name="StudentID" 
+                               Placeholder="Enter student ID" 
+                               Style="width: 100%;" />
+            </div>
+
+            @* Grade Level *@
+            <div class="form-group">
+                <RadzenLabel Text="Grade Level" Component="Grade" />
+                <RadzenDropDown Value="@student.Grade" ValueChanged="@((string val) => student.Grade = val)" 
+                                Data="@grades" 
+                                Name="Grade"
+                                Style="width: 100%;" 
+                                Placeholder="Select grade level" />
+            </div>
+
+            @* School Name *@
+            <div class="form-group">
+                <RadzenLabel Text="School Name" Component="School" />
+                <RadzenTextBox Value="@student.School" ValueChanged="@((string val) => student.School = val)" Name="School" 
+                               Placeholder="Enter school name" 
+                               Style="width: 100%;" />
+            </div>
+
+            @* Email Address *@
+            <div class="form-group">
+                <RadzenLabel Text="Email Address" Component="Email" />
+                <RadzenTextBox Value="@student.Email" ValueChanged="@((string val) => student.Email = val)" Name="Email" 
+                               Placeholder="Enter email address" 
+                               Style="width: 100%;" />
+            </div>
+
+            @* Date of Birth *@
+            <div class="form-group">
+                <RadzenLabel Text="Date of Birth" Component="DOB" />
+                <RadzenDatePicker Value="@student.DateOfBirth" ValueChanged="@((DateTime val) => student.DateOfBirth = val)" 
+                                  Name="DOB" 
+                                  ShowTime="false"
+                                  Style="width: 100%;" />
+            </div>
+
+            @* Parent/Guardian Contact *@
+            <div class="form-group">
+                <RadzenLabel Text="Parent/Guardian Contact" Component="ParentContact" />
+                <RadzenTextBox Value="@student.ParentContact" ValueChanged="@((string val) => student.ParentContact = val)" Name="ParentContact" 
+                               Placeholder="Enter parent contact number" 
+                               Style="width: 100%;" />
+            </div>
+        </RadzenStack>
+    </RadzenCard>
+</BaseModule>
+
+@code {
+    // Dummy student data model
+    private StudentModel student = new StudentModel
+    {
+        FullName = "John Doe",
+        StudentID = "STU-2025-001",
+        Grade = "Grade 10",
+        School = "Lincoln High School",
+        Email = "john.doe@example.com",
+        DateOfBirth = new DateTime(2008, 5, 15),
+        ParentContact = "(555) 123-4567"
+    };
+
+    // Grade level options
+    private List<string> grades = new List<string>
+    {
+        "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5",
+        "Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10",
+        "Grade 11", "Grade 12"
+    };
+
+    // Action buttons for save and reset
+    private RenderFragment actionButtons => 
+        @<div>
+            <RadzenButton Text="Save" 
+                         ButtonStyle="ButtonStyle.Primary" 
+                         Click="@SaveProfile" 
+                         Style="margin-right: 10px;" />
+            <RadzenButton Text="Reset" 
+                         ButtonStyle="ButtonStyle.Light" 
+                         Click="@ResetProfile" />
+        </div>;
+
+    // Save profile action
+    private void SaveProfile()
+    {
+        // In a real application, save to database
+        Console.WriteLine($"Saving profile for: {student.FullName}");
+    }
+
+    // Reset profile to defaults
+    private void ResetProfile()
+    {
+        student = new StudentModel
+        {
+            FullName = "John Doe",
+            StudentID = "STU-2025-001",
+            Grade = "Grade 10",
+            School = "Lincoln High School",
+            Email = "john.doe@example.com",
+            DateOfBirth = new DateTime(2008, 5, 15),
+            ParentContact = "(555) 123-4567"
+        };
+        StateHasChanged();
+    }
+
+    // Student data model
+    private class StudentModel
+    {
+        public string FullName { get; set; } = string.Empty;
+        public string StudentID { get; set; } = string.Empty;
+        public string Grade { get; set; } = string.Empty;
+        public string School { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public DateTime DateOfBirth { get; set; }
+        public string ParentContact { get; set; } = string.Empty;
+    }
+}
+

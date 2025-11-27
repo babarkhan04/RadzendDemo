@@ -1,0 +1,1307 @@
+html, body {
+    font-family: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+/* Material Design palette and theme variables */
+:root {
+    --md-primary: #3F51B5;
+    --md-primary-variant: #303F9F;
+    --md-secondary: #E91E63;
+    --md-background: #FAFAFA;
+    --md-surface: #FFFFFF;
+    --md-on-primary: #FFFFFF;
+    --md-on-surface: #1F1F1F;
+    --md-border-radius: 8px;
+}
+
+a, .btn-link {
+    color: var(--md-primary);
+}
+
+.btn-primary {
+    color: var(--md-on-primary);
+    background-color: var(--md-primary);
+    border-color: var(--md-primary-variant);
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+.content {
+    padding-top: 1.1rem;
+}
+
+h1:focus {
+    outline: none;
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #26b050;
+}
+
+.invalid {
+    outline: 1px solid #e50000;
+}
+
+.validation-message {
+    color: #e50000;
+}
+
+.blazor-error-boundary {
+    background: url(data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTYiIGhlaWdodD0iNDkiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIG92ZXJmbG93PSJoaWRkZW4iPjxkZWZzPjxjbGlwUGF0aCBpZD0iY2xpcDAiPjxyZWN0IHg9IjIzNSIgeT0iNTEiIHdpZHRoPSI1NiIgaGVpZ2h0PSI0OSIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMCkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMzUgLTUxKSI+PHBhdGggZD0iTTI2My41MDYgNTFDMjY0LjcxNyA1MSAyNjUuODEzIDUxLjQ4MzcgMjY2LjYwNiA1Mi4yNjU4TDI2Ny4wNTIgNTIuNzk4NyAyNjcuNTM5IDUzLjYyODMgMjkwLjE4NSA5Mi4xODMxIDI5MC41NDUgOTIuNzk1IDI5MC42NTYgOTIuOTk2QzI5MC44NzcgOTMuNTEzIDI5MSA5NC4wODE1IDI5MSA5NC42NzgyIDI5MSA5Ny4wNjUxIDI4OS4wMzggOTkgMjg2LjYxNyA5OUwyNDAuMzgzIDk5QzIzNy45NjMgOTkgMjM2IDk3LjA2NTEgMjM2IDk0LjY3ODIgMjM2IDk0LjM3OTkgMjM2LjAzMSA5NC4wODg2IDIzNi4wODkgOTMuODA3MkwyMzYuMzM4IDkzLjAxNjIgMjM2Ljg1OCA5Mi4xMzE0IDI1OS40NzMgNTMuNjI5NCAyNTkuOTYxIDUyLjc5ODUgMjYwLjQwNyA1Mi4yNjU4QzI2MS4yIDUxLjQ4MzcgMjYyLjI5NiA1MSAyNjMuNTA2IDUxWk0yNjMuNTg2IDY2LjAxODNDMjYwLjczNyA2Ni4wMTgzIDI1OS4zMTMgNjcuMTI0NSAyNTkuMzEzIDY5LjMzNyAyNTkuMzEzIDY5LjYxMDIgMjU5LjMzMiA2OS44NjA4IDI1OS4zNzEgNzAuMDg4N0wyNjEuNzk1IDg0LjAxNjEgMjY1LjM4IDg0LjAxNjEgMjY3LjgyMSA2OS43NDc1QzI2Ny44NiA2OS43MzA5IDI2Ny44NzkgNjkuNTg3NyAyNjcuODc5IDY5LjMxNzkgMjY3Ljg3OSA2Ny4xMTgyIDI2Ni40NDggNjYuMDE4MyAyNjMuNTg2IDY2LjAxODNaTTI2My41NzYgODYuMDU0N0MyNjEuMDQ5IDg2LjA1NDcgMjU5Ljc4NiA4Ny4zMDA1IDI1OS43ODYgODkuNzkyMSAyNTkuNzg2IDkyLjI4MzcgMjYxLjA0OSA5My41Mjk1IDI2My41NzYgOTMuNTI5NSAyNjYuMTE2IDkzLjUyOTUgMjY3LjM4NyA5Mi4yODM3IDI2Ny4zODcgODkuNzkyMSAyNjcuMzg3IDg3LjMwMDUgMjY2LjExNiA4Ni4wNTQ3IDI2My41NzYgODYuMDU0N1oiIGZpbGw9IiNGRkU1MDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvZz48L3N2Zz4=) no-repeat 1rem/1.8rem, #b32121;
+    padding: 1rem 1rem 1rem 3.7rem;
+    color: white;
+}
+
+    .blazor-error-boundary::after {
+        content: "An error has occurred."
+    }
+
+.darker-border-checkbox.form-check-input {
+    border-color: #929292;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+/* ===========================
+   MDI Container & Layout
+   =========================== */
+
+/* Main MDI container - full viewport */
+.mdi-container {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--md-background);
+}
+
+/* ===========================
+   Sidebar Styling
+   =========================== */
+
+.sidebar {
+    width: 280px;
+    background: var(--md-surface);
+    border-right: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.06);
+    z-index: 100;
+}
+
+.sidebar-header {
+    padding: 1.5rem;
+    text-align: center;
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+    border-bottom: 1px solid #ddd;
+}
+
+    .sidebar-header h4 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 1rem;
+    border-top: 1px solid #eee;
+    text-align: center;
+    background: #fafafa;
+}
+
+/* ===========================
+   Desktop Workspace
+   =========================== */
+
+.desktop-workspace {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: var(--md-background);
+}
+
+/* Welcome message when no windows are open */
+.welcome-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    opacity: 0.7;
+}
+
+/* ===========================
+   Floating Window Styling
+   =========================== */
+
+.floating-window {
+    position: absolute;
+    background: var(--md-surface);
+    border-radius: var(--md-border-radius);
+    box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.12), 0px 1px 2px rgba(0, 0, 0, 0.24);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+}
+
+    /* Active window highlighting */
+    .floating-window.active {
+        box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.19), 0px 6px 6px rgba(0, 0, 0, 0.23);
+    }
+
+/* Window header (draggable title bar) */
+.window-header {
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+    padding: 0.75rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: move;
+    user-select: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.window-title {
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.window-close-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background 0.2s ease;
+}
+
+    .window-close-btn:hover {
+        background: rgba(255, 255, 255, 0.16);
+    }
+
+/* Material ripple effect on header buttons */
+.window-controls .window-btn, .window-close-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+    .window-controls .window-btn::after, .window-close-btn::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 6px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.4);
+        border-radius: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        transition: transform 300ms ease-out, opacity 600ms ease-out;
+        pointer-events: none;
+    }
+
+    .window-controls .window-btn:active::after, .window-close-btn:active::after {
+        transform: translate(-50%, -50%) scale(30);
+        opacity: 0;
+    }
+
+/* Window content area */
+.window-content {
+    flex: 1;
+    overflow: auto;
+    padding: 1rem;
+    background: white;
+    min-height: 150px;
+}
+
+/* ===========================
+   Resize Handles
+   =========================== */
+
+.resize-handle {
+    position: absolute;
+    background: transparent;
+}
+
+/* Edge resize handles */
+.resize-n {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    cursor: ns-resize;
+}
+
+.resize-s {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    cursor: ns-resize;
+}
+
+.resize-e {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 5px;
+    cursor: ew-resize;
+}
+
+.resize-w {
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 5px;
+    cursor: ew-resize;
+}
+
+/* Corner resize handles */
+.resize-ne {
+    top: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    cursor: nesw-resize;
+}
+
+.resize-nw {
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    cursor: nwse-resize;
+}
+
+.resize-se {
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    cursor: nwse-resize;
+}
+
+.resize-sw {
+    bottom: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    cursor: nesw-resize;
+}
+
+/* ===========================
+   Module Container Styling
+   =========================== */
+
+.module-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.module-header {
+    padding: 0.5rem 0;
+    border-bottom: 2px solid #667eea;
+    margin-bottom: 1rem;
+}
+
+    .module-header h3 {
+        margin: 0;
+        color: #333;
+        font-size: 1.3rem;
+        font-weight: 600;
+    }
+
+.module-actions {
+    padding: 0.75rem 0;
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.module-body {
+    flex: 1;
+    overflow: auto;
+}
+
+/* ===========================
+   Auto-Sizing Window Transitions
+   =========================== */
+
+/* Auto-sizing windows with smooth transitions */
+.window-auto {
+    transition: width 0.25s ease-in-out, height 0.25s ease-in-out;
+}
+
+    /* Prevent content overflow during transitions */
+    .window-auto .window-content {
+        overflow: hidden;
+        transition: all 0.25s ease-in-out;
+    }
+
+/* Smooth resize for content containers */
+.window-content {
+    overflow: auto;
+    flex: 1;
+    padding: 1rem;
+    position: relative;
+    min-height: 150px;
+}
+
+/* Enhanced resize handle indicator */
+.resize-se::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 12px;
+    height: 12px;
+    background: linear-gradient(-45deg, transparent 30%, #ccc 30%, #ccc 40%, transparent 40%, transparent 60%, #ccc 60%, #ccc 70%, transparent 70%);
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+.floating-window:hover .resize-se::after {
+    opacity: 1;
+}
+
+/* Auto-sizing constraints */
+.floating-window {
+    min-width: 350px;
+    min-height: 300px;
+    max-width: 90vw;
+    max-height: 90vh;
+}
+
+/* Content measurement helper */
+.window-content-measurer {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+    top: -9999px;
+    left: -9999px;
+    width: auto;
+    height: auto;
+    overflow: visible;
+}
+
+/* ===========================
+   Student Schedule Grid
+   =========================== */
+
+/* Scroll wrapper enables horizontal scroll on small screens */
+.schedule-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Base grid: label column + 5 day columns */
+.schedule-grid {
+    display: grid;
+    grid-template-columns: 140px repeat(5, 1fr);
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    min-width: 1000px;
+}
+
+.schedule-grid-header {
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+}
+
+.schedule-grid-label {
+    background: #eef2ff;
+    color: var(--md-on-surface);
+    border-right: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    box-shadow: 2px 0 0 #e5e7eb;
+}
+
+.schedule-grid-cell {
+    border-left: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0.75rem;
+    min-height: 52px;
+    word-break: break-word;
+    cursor: pointer;
+}
+
+    .schedule-grid-cell.filled:hover {
+        background: #f7f9ff;
+    }
+
+    .schedule-grid-cell.empty {
+        background: #fcfcfd;
+        color: #9aa1ac;
+    }
+
+.schedule-item {
+    background: #f8faff;
+    border-left: 4px solid var(--md-primary);
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+
+.schedule-grid-break {
+    background: #fde7f2;
+    color: var(--md-secondary);
+    border-left: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+    padding: 0.75rem;
+    text-align: center;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* ===========================
+   Schedule Detail Dialog Card
+   =========================== */
+.schedule-detail-card {
+    background: var(--md-surface);
+    border-radius: var(--md-border-radius);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+    overflow: hidden;
+}
+
+.schedule-detail-header {
+    background: linear-gradient(135deg, var(--md-primary), var(--md-primary-variant));
+    color: var(--md-on-primary);
+    padding: 1rem 1.25rem;
+}
+
+.schedule-detail-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+.schedule-detail-subtitle {
+    opacity: 0.9;
+    margin-top: 0.25rem;
+}
+
+.schedule-detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid #eee;
+    background: #fafbff;
+}
+
+.meta-badge {
+    background: #eef2ff;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.85rem;
+}
+
+.schedule-detail-body {
+    padding: 1rem 1.25rem;
+}
+
+.detail-row {
+    margin-bottom: 0.5rem;
+}
+
+.detail-label {
+    color: #6b7280;
+    font-weight: 600;
+    margin-right: 0.5rem;
+}
+
+.schedule-detail-footer {
+    padding: 0.75rem 1.25rem 1.25rem;
+}
+
+.schedule-detail-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Tablet adjustments */
+@media (max-width: 1024px) {
+    .schedule-grid {
+        grid-template-columns: 120px repeat(5, minmax(160px, 1fr));
+        min-width: 920px;
+    }
+
+    .schedule-grid-cell, .schedule-grid-label, .schedule-grid-header {
+        padding: 0.5rem;
+    }
+}
+
+/* Mobile adjustments */
+@media (max-width: 640px) {
+    .schedule-grid {
+        grid-template-columns: 100px repeat(5, minmax(140px, 1fr));
+        min-width: 800px;
+    }
+
+    .schedule-grid-cell {
+        min-height: 44px;
+        font-size: 0.9rem;
+    }
+
+    .schedule-grid-header, .schedule-grid-label {
+        font-size: 0.9rem;
+    }
+}
+
+/* Module-specific sizing hints */
+.window-content[data-module-type="form"] {
+    max-width: 600px;
+}
+
+.window-content[data-module-type="grid"] {
+    min-width: 700px;
+}
+
+/* Smooth content transitions */
+.window-content > * {
+    transition: opacity 0.15s ease-in-out;
+}
+
+/* ===========================
+   Form Styling
+   =========================== */
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+    .form-group label {
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+        color: #555;
+    }
+
+/* ===========================
+   Radzen Customizations
+   =========================== */
+
+/* Ensure Radzen components fit well in module layout */
+.rz-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+}
+
+.rz-datatable {
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+/* Radzen panel menu styling */
+.rz-panel-menu {
+    border: none;
+}
+
+.rz-panel-menu-item {
+    transition: background 0.2s ease;
+}
+
+    .rz-panel-menu-item:hover {
+        background: #f5f5f5;
+    }
+
+/* ===========================
+   Utility Classes
+   =========================== */
+
+.mt-3 {
+    margin-top: 1rem;
+}
+
+.mb-3 {
+    margin-bottom: 1rem;
+}
+
+.mt-4 {
+    margin-top: 1.5rem;
+}
+
+.text-muted {
+    color: #6c757d;
+}
+
+/* ===========================
+   Scrollbar Styling
+   =========================== */
+
+.window-content::-webkit-scrollbar,
+.module-body::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.window-content::-webkit-scrollbar-track,
+.module-body::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+.window-content::-webkit-scrollbar-thumb,
+.module-body::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+}
+
+    .window-content::-webkit-scrollbar-thumb:hover,
+    .module-body::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+
+/* ===========================
+   Mobile-First Responsive Design
+   =========================== */
+
+/* Mobile Hamburger Menu */
+.mobile-menu-toggle {
+    display: none;
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 1001;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-height: 44px;
+    min-width: 44px;
+}
+
+    .mobile-menu-toggle:hover {
+        background: #5a67d8;
+        transform: scale(1.05);
+    }
+
+/* Mobile Overlay */
+.mobile-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none; /* Do not block clicks when not active */
+}
+
+    .mobile-overlay.active {
+        display: block;
+        opacity: 1;
+        pointer-events: auto; /* Only capture clicks when active */
+    }
+
+/* Mobile Navigation Drawer */
+.sidebar.mobile-open {
+    transform: translateX(0) !important;
+}
+
+/* Touch-Friendly Buttons */
+.touch-friendly {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.75rem;
+    font-size: 1rem;
+}
+
+/* Mobile Window Management */
+.mobile-window-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-top: 1px solid #ddd;
+    padding: 0.5rem;
+    z-index: 1000;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.mobile-window-tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.5rem;
+    padding: 0.25rem 0;
+}
+
+.mobile-window-tab {
+    flex: 0 0 auto;
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 120px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+    .mobile-window-tab.active {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+
+    .mobile-window-tab:hover {
+        background: #e9ecef;
+    }
+
+    .mobile-window-tab.active:hover {
+        background: #5a67d8;
+    }
+
+/* Swipe Indicators */
+.swipe-indicator {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    z-index: 1002;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+
+    .swipe-indicator.left {
+        left: 1rem;
+    }
+
+    .swipe-indicator.right {
+        right: 1rem;
+    }
+
+    .swipe-indicator.show {
+        opacity: 1;
+    }
+
+/* ===========================
+   Responsive Breakpoints
+   =========================== */
+
+/* Large Desktop (1200px+) - Full multi-window experience */
+@media (min-width: 1200px) {
+    .floating-window {
+        max-width: 90vw;
+        max-height: 85vh;
+    }
+
+    .desktop-workspace > .minimized {
+        display: none !important;
+    }
+}
+
+/* Medium Desktop (992px - 1199px) */
+@media (max-width: 1199px) and (min-width: 992px) {
+    .floating-window {
+        max-width: 95vw !important;
+        max-height: 85vh !important;
+    }
+}
+
+/* Tablet (768px - 991px) - Limited windows, larger touch targets */
+@media (max-width: 991px) and (min-width: 768px) {
+    .sidebar {
+        width: 240px;
+    }
+
+    .floating-window {
+        min-width: 320px !important;
+        max-width: 85vw !important;
+        max-height: 80vh !important;
+    }
+
+    .window-content {
+        padding: 1rem;
+    }
+
+    .window-header {
+        padding: 0.75rem 1rem;
+    }
+
+    .window-btn, .window-close-btn {
+        min-height: 36px;
+        min-width: 36px;
+        font-size: 1rem;
+    }
+
+    .task-button {
+        min-height: 40px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.9rem;
+    }
+}
+
+/* Mobile (max-width: 767px) - Single window mode with navigation */
+@media (max-width: 767px) {
+    /* Show mobile controls */
+    .mobile-menu-toggle {
+        display: block;
+    }
+
+    /* Only show overlay when active; keep it non-blocking otherwise */
+    .mobile-overlay {
+        display: none;
+    }
+
+    .mobile-window-nav {
+        display: block;
+    }
+
+    /* Hide desktop taskbar on mobile */
+    .taskbar {
+        display: none !important;
+    }
+
+    /* Adjust main container for mobile */
+    .mdi-container {
+        flex-direction: column;
+        padding-bottom: 80px; /* Space for mobile nav */
+    }
+
+    /* Mobile sidebar - slide from left */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        width: 280px;
+        z-index: 1000;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Mobile workspace */
+    .desktop-workspace {
+        flex: 1;
+        margin-left: 0 !important;
+        margin-bottom: 0 !important;
+        padding-top: 4rem; /* Space for hamburger menu */
+    }
+
+    /* Keep windows free-floating on mobile; avoid overriding inline left/top */
+    .floating-window {
+        max-width: 95vw;
+        max-height: calc(95vh - 6rem);
+    }
+
+    /* Mobile window header */
+    .window-header {
+        padding: 1rem;
+        background: #667eea;
+        color: white;
+        border-bottom: 1px solid #5a67d8;
+    }
+
+    .window-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    /* Mobile window content */
+    .window-content {
+        padding: 1rem;
+        flex: 1 1 auto;
+        min-height: 150px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Touch-friendly window controls */
+    .window-controls {
+        gap: 0.5rem;
+    }
+
+    .window-btn, .window-close-btn {
+        min-height: 44px;
+        min-width: 44px;
+        font-size: 1.2rem;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+        .window-btn:hover, .window-close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+    /* Keep resize handles visible on mobile to allow resizing */
+    .resize-handle {
+        display: block;
+    }
+
+    /* Mobile form optimizations */
+    .form-control, .form-select {
+        min-height: 44px;
+        font-size: 16px; /* Prevent zoom on iOS */
+        padding: 0.75rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        border: 0px !important;
+    }
+
+    /* Mobile table responsiveness */
+    .table-responsive {
+        border: none;
+    }
+
+    .table {
+        font-size: 0.9rem;
+    }
+
+        .table th, .table td {
+            padding: 0.75rem 0.5rem;
+            white-space: nowrap;
+        }
+}
+
+/* Small Mobile (max-width: 480px) - Extra optimizations */
+@media (max-width: 480px) {
+    .sidebar {
+        width: 260px;
+    }
+
+    .mobile-window-tab {
+        min-width: 100px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .window-header {
+        padding: 0.75rem;
+    }
+
+    .window-title {
+        font-size: 1rem;
+    }
+
+    .window-content {
+        padding: 0.75rem;
+    }
+
+    .form-control, .form-select {
+        font-size: 16px; /* Prevent zoom */
+    }
+
+    .btn {
+        padding: 0.25rem 0.45rem;
+        font-size: 0.9rem;
+    }
+}
+
+/* ===========================
+   Animation & Transitions
+   =========================== */
+
+.floating-window {
+    animation: windowFadeIn 0.2s ease;
+}
+
+@keyframes windowFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.window-controls {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+}
+
+.window-btn {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background 0.2s ease;
+}
+
+    .window-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+/* ===========================
+   Minimized Window Behavior
+   =========================== */
+
+/* All devices: hide minimized windows but keep in DOM for smooth restore.
+   Use visibility instead of display to prevent layout recalculation issues. */
+.floating-window.minimized {
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    z-index: -1 !important;
+}
+
+    /* Hide content and resize handles for minimized windows */
+    .floating-window.minimized .window-content {
+        visibility: hidden;
+        opacity: 0;
+    }
+
+    .floating-window.minimized .resize-handle {
+        display: none;
+    }
+
+
+/* Optional styling if minimized windows are ever visible somewhere (e.g. a mini-preview area)
+   Currently they are hidden on desktop and controlled by JS on mobile, so this is just cosmetic backup. */
+/*
+.floating-window.minimized {
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    border-radius: 6px 6px 0 0;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+.floating-window.minimized:hover {
+    box-shadow: 0 4px 20px rgba(103, 126, 234, 0.4);
+    transform: translateY(-2px);
+}
+.floating-window.minimized .window-header {
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    opacity: 0.9;
+}
+.floating-window.minimized:hover .window-header {
+    opacity: 1;
+}
+*/
+
+/* ===========================
+   Taskbar Styling
+   =========================== */
+
+.taskbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 45px;
+    background: linear-gradient(to top, #2f2f2f, #3a3a3a);
+    border-top: 1px solid #555;
+    display: flex;
+    align-items: center;
+    padding: 0 0.5rem;
+    z-index: 2000;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.2);
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+    .taskbar::-webkit-scrollbar {
+        height: 4px;
+    }
+
+    .taskbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .taskbar::-webkit-scrollbar-thumb {
+        background: #555;
+        border-radius: 2px;
+    }
+
+        .taskbar::-webkit-scrollbar-thumb:hover {
+            background: #666;
+        }
+
+.taskbar-buttons,
+.taskbar-content {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    height: 100%;
+    min-width: max-content;
+    flex: 1;
+}
+
+.task-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: #e0e0e0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    min-width: 120px;
+    max-width: 200px;
+    height: 32px;
+    font-size: 0.85rem;
+    position: relative;
+}
+
+    .task-button:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: #667eea;
+        color: white;
+    }
+
+    .task-button.active {
+        background: rgba(103, 126, 234, 0.3);
+        border-color: #667eea;
+        color: white;
+        box-shadow: 0 0 8px rgba(103, 126, 234, 0.4);
+    }
+
+    .task-button.minimized {
+        background: rgba(255, 255, 255, 0.05);
+        color: #aaa;
+        font-style: italic;
+    }
+
+        .task-button.minimized:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #ddd;
+        }
+
+.task-icon {
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.task-title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.task-close {
+    background: transparent;
+    border: none;
+    color: #ccc;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 0;
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+    opacity: 0.7;
+}
+
+    .task-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        opacity: 1;
+    }
+
+/* Hide taskbar when no windows are open */
+.taskbar.empty {
+    display: none;
+}
+
+/* Adjust workspace bottom margin when taskbar is visible */
+.desktop-workspace.with-taskbar {
+    margin-bottom: 45px;
+}
+
+/* Responsive taskbar adjustments */
+@media (max-width: 991px) and (min-width: 768px) {
+    .task-button {
+        min-width: 120px;
+        max-width: 180px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.9rem;
+        min-height: 40px;
+    }
+
+    .task-title {
+        max-width: 120px;
+    }
+}
+
+/* On mobile, taskbar hidden (mobile nav handles window switching) */
+/*@media (max-width: 767px) {
+    .taskbar {
+        display: none !important;
+    }
+}*/
+
+/* If you ever re-enable this, make sure it doesn't conflict with JS:
+@media (max-width: 767px) {
+    .floating-window:not(.active) {
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+*/

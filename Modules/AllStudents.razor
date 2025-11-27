@@ -1,0 +1,48 @@
+﻿@rendermode InteractiveServer
+@using RadzendDemo.Data
+@using RadzendDemo.Models
+@using RadzendDemo.Services
+@using RadzendDemo.Services.Interfaces
+@inject IStudentService StudentService
+@inject ApplicationDbContext _context
+
+
+
+<h3>All Registered Students</h3>
+
+<RadzenCard class="mt-3">
+    <RadzenDataGrid Data="@students" TItem="Students" RowHover="true" ColumnWidth="200px">
+        <Columns>
+            <RadzenDataGridColumn TItem="Students" Property="Name" Title="Name" />
+            <RadzenDataGridColumn TItem="Students" Property="StudentID" Title="Student ID" />
+            <RadzenDataGridColumn TItem="Students" Property="DOB" Title="Date of Birth" FormatString="{0:dd-MMM-yyyy}" />
+            <RadzenDataGridColumn TItem="Students" Property="GradeLevel" Title="Grade" />
+            <RadzenDataGridColumn TItem="Students" Property="Email" Title="Email" />
+            <RadzenDataGridColumn TItem="Students" Property="GuardianName" Title="Guardian Name" />
+            <RadzenDataGridColumn TItem="Students" Property="GuardianContact" Title="Guardian Contact" />
+        </Columns>
+    </RadzenDataGrid>
+</RadzenCard>
+
+
+@code {
+
+    private List<Students>? students;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            students = await StudentService.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error fetching students: {ex.Message}");
+            students = new List<Students>();
+        }
+        Console.WriteLine($"Loaded {students.Count} students");
+        // students = await StudentService.GetAllAsync();
+    }
+
+	
+}

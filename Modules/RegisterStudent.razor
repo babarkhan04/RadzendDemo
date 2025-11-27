@@ -1,0 +1,108 @@
+﻿@rendermode InteractiveServer
+@using RadzendDemo.Models
+@using RadzendDemo.Services
+@using RadzendDemo.Services.Interfaces
+@inject IStudentService StudentService
+
+
+<BaseModule ModuleTitle="Register Student" ActionButtons="@actionButtons">
+	<RadzenCard class="mt-3">
+		<RadzenStack Gap="1rem">
+
+			<div class="form-group">
+				<RadzenLabel Text="Student Name" Component="Name" />
+				<RadzenTextBox @bind-Value="@student.Name"
+							   Name="Name"
+							   Placeholder="Enter Name"
+							   Style="width: 100%;" />
+			</div>
+
+			<div class="form-group">
+				<RadzenLabel Text="Student ID" Component="StudentID" />
+				<RadzenTextBox @bind-Value="@student.StudentID"
+							   Name="StudentID"
+							   Placeholder="Student ID"
+							   Style="width: 100%;" />
+			</div>
+
+			<div class="form-group">
+				<RadzenLabel Text="Date of Birth" Component="DOB" />
+				<RadzenDatePicker @bind-Value="@student.DOB"
+								  Name="DOB"
+								  ShowTime="false"
+								  Placeholder="dd-mm-yyyy"
+								  Style="width: 100%;" />
+			</div>
+
+			<div class="form-group">
+				<RadzenLabel Text="Grade" Component="Grade" />
+				<RadzenDropDown @bind-Value="@student.GradeLevel"
+					Name="Grade"
+					Data="@grades" Style="width: 100%;"/>
+			</div>
+
+			<div class="form-group">
+				<RadzenLabel Text="Email Address" Component="Email" />
+				<RadzenTextBox @bind-Value="@student.Email" Name="Email"
+							   Placeholder="Email Address"
+							   Style="width: 100%;" />
+			</div>
+
+			<div class="form-group">
+				<RadzenLabel Text="Guardian Name" Component="GuardianName" />
+				<RadzenTextBox @bind-Value="@student.GuardianName" Name="GuardianName"
+							   Placeholder="Guardian Name"
+							   Style="width: 100%;" />
+			</div>
+
+			<div class="form-group">
+				<RadzenLabel Text="Parent/Guardian Contact" Component="GuardianContact" />
+				<RadzenTextBox @bind-Value="@student.GuardianContact" Name="GuardianContact"
+							   Placeholder="Parent/Guardian Contact"
+							   Style="width: 100%;" />
+			</div>
+
+		</RadzenStack>
+	</RadzenCard>
+</BaseModule>
+
+
+@code {
+
+	[Parameter]
+	public EventCallback OnClose { get; set; }
+	private bool showRegisterStudent = false;
+	private Students student = new Students();
+	List<string> grades = new List<string>
+	{
+		"Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5",
+		"Grade 6", "Grade 7", "Grade 8", "Grade 9", "Grade 10"
+	};
+	private RenderFragment actionButtons => 
+        @<div>
+            <RadzenButton Text="Save" 
+                         ButtonStyle="ButtonStyle.Primary" 
+                         Click="@SaveProfile"  />
+        </div>
+	;
+
+
+	private async Task SaveProfile()
+	{
+		await StudentService.AddAsync(student);
+		Console.WriteLine("Data Saved Successfully!");
+		ResetValues();
+	}
+
+	private async Task ResetValues()
+	{
+		student.Name = "";
+		student.StudentID = "";
+		student.Email = "";
+		student.GuardianName = "";
+		student.GuardianContact = "";
+		student.GradeLevel = "Grade 1";
+		student.DOB = null;
+	}
+
+}

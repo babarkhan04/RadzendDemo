@@ -1,0 +1,129 @@
+@* Taskbar - Bottom dock panel showing all open windows *@
+@rendermode InteractiveServer
+@using RadzendDemo.Models
+
+<div class="taskbar" role="toolbar" aria-label="Window taskbar">
+    <div class="taskbar-content">
+        @foreach (var window in Windows)
+        {
+            <div class="task-button @(window.IsActive ? "active" : "") @(window.IsMinimized ? "minimized" : "")"
+                 @onclick="() => HandleTaskClick(window.Id)"
+                 @oncontextmenu="(e) => HandleTaskRightClick(e, window.Id)"
+                 @oncontextmenu:preventDefault="true"
+                 title="@GetTaskTooltip(window)"
+                 tabindex="0"
+                 role="button"
+                 aria-label="@GetTaskAriaLabel(window)"
+                 @onkeydown="(e) => HandleTaskKeyDown(e, window.Id)">
+                
+                <div class="task-icon">
+                    <RadzenIcon Icon="@window.GetIconName()" />
+                </div>
+                
+                <div class="task-title">
+                    @window.Title
+                </div>
+                
+                <div class="task-close" 
+                     @onclick="(e) => HandleTaskClose(e, window.Id)"
+                     @onclick:stopPropagation="true"
+                     title="Close @window.Title"
+                     tabindex="0"
+                     role="button"
+                     aria-label="Close @window.Title"
+                     @onkeydown="(e) => HandleCloseKeyDown(e, window.Id)">
+                    <RadzenIcon Icon="close" />
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>
+    /// List of all windows to display in the taskbar
+    /// </summary>
+    [Parameter] public IReadOnlyList<WindowInfo> Windows { get; set; } = new List<WindowInfo>();
+
+    /// <summary>
+    /// Event callback when a window should be restored/activated
+    /// </summary>
+    [Parameter] public EventCallback<string> OnWindowRestore { get; set; }
+
+    /// <summary>
+    /// Event callback when a window should be closed
+    /// </summary>
+    [Parameter] public EventCallback<string> OnWindowClose { get; set; }
+
+    /// <summary>
+    /// Handles clicking on a task button (restore/minimize toggle)
+    /// </summary>
+    private async Task HandleTaskClick(string windowId)
+    {
+        await OnWindowRestore.InvokeAsync(windowId);
+    }
+
+    /// <summary>
+    /// Handles right-click on a task button (context menu - for now just close)
+    /// </summary>
+    private async Task HandleTaskRightClick(MouseEventArgs e, string windowId)
+    {
+        // For now, right-click closes the window
+        // In the future, this could show a context menu
+        await OnWindowClose.InvokeAsync(windowId);
+    }
+
+    /// <summary>
+    /// Handles clicking the close button on a task
+    /// </summary>
+    private async Task HandleTaskClose(MouseEventArgs e, string windowId)
+    {
+        await OnWindowClose.InvokeAsync(windowId);
+    }
+
+    /// <summary>
+    /// Handles keyboard navigation for task buttons
+    /// </summary>
+    private async Task HandleTaskKeyDown(KeyboardEventArgs e, string windowId)
+    {
+        switch (e.Key)
+        {
+            case "Enter":
+            case " ": // Space
+                await OnWindowRestore.InvokeAsync(windowId);
+                break;
+            case "Delete":
+                await OnWindowClose.InvokeAsync(windowId);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Handles keyboard navigation for close buttons
+    /// </summary>
+    private async Task HandleCloseKeyDown(KeyboardEventArgs e, string windowId)
+    {
+        if (e.Key == "Enter" || e.Key == " ")
+        {
+            await OnWindowClose.InvokeAsync(windowId);
+        }
+    }
+
+    /// <summary>
+    /// Gets the tooltip text for a task button
+    /// </summary>
+    private string GetTaskTooltip(WindowInfo window)
+    {
+        var status = window.IsMinimized ? "Minimized" : (window.IsActive ? "Active" : "Open");
+        return $"{window.Title} - {status}. Click to restore, right-click to close.";
+    }
+
+    /// <summary>
+    /// Gets the aria-label for accessibility
+    /// </summary>
+    private string GetTaskAriaLabel(WindowInfo window)
+    {
+        var status = window.IsMinimized ? "minimized" : (window.IsActive ? "active" : "open");
+        return $"{window.Title} window, {status}";
+    }
+}

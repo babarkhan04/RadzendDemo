@@ -1,0 +1,317 @@
+@* Student Attendance Module - Grid showing attendance records *@
+@rendermode InteractiveServer
+@using RadzendDemo.Services
+@using Stimulsoft.Report
+@using Stimulsoft.Report.Blazor
+@inject ReportService ReportService
+@inject DialogService DialogService
+@inject IJSRuntime JSRuntime
+
+<BaseModule ModuleTitle="Student Attendance">
+    @* Test buttons directly in component *@
+    <div style="margin-bottom: 1rem;">
+        <RadzenButton Text="Generate Report" 
+                      ButtonStyle="ButtonStyle.Primary" 
+                      Icon="description" 
+                      Click="@GenerateReport" />
+        <RadzenButton Text="Clear Filter" 
+                      ButtonStyle="ButtonStyle.Light" 
+                      Icon="filter_alt_off" 
+                      Click="@ClearFilter" />
+    </div>
+    @* Attendance Summary Card *@
+    <RadzenCard class="mt-3 mb-3">
+        <RadzenStack Orientation="Orientation.Horizontal" Gap="2rem" AlignItems="AlignItems.Center">
+            <div>
+                <RadzenText TextStyle="TextStyle.Overline" class="mb-0">Total Days</RadzenText>
+                <RadzenText TextStyle="TextStyle.H5" class="mt-0">
+                    @attendanceRecords.Count
+                </RadzenText>
+            </div>
+            <div>
+                <RadzenText TextStyle="TextStyle.Overline" class="mb-0">Present</RadzenText>
+                <RadzenText TextStyle="TextStyle.H5" class="mt-0" Style="color: #388e3c;">
+                    @attendanceRecords.Count(a => a.Status == "Present")
+                </RadzenText>
+            </div>
+            <div>
+                <RadzenText TextStyle="TextStyle.Overline" class="mb-0">Absent</RadzenText>
+                <RadzenText TextStyle="TextStyle.H5" class="mt-0" Style="color: #d32f2f;">
+                    @attendanceRecords.Count(a => a.Status == "Absent")
+                </RadzenText>
+            </div>
+            <div>
+                <RadzenText TextStyle="TextStyle.Overline" class="mb-0">Late</RadzenText>
+                <RadzenText TextStyle="TextStyle.H5" class="mt-0" Style="color: #f57c00;">
+                    @attendanceRecords.Count(a => a.Status == "Late")
+                </RadzenText>
+            </div>
+            <div>
+                <RadzenText TextStyle="TextStyle.Overline" class="mb-0">Attendance Rate</RadzenText>
+                <RadzenText TextStyle="TextStyle.H5" class="mt-0">
+                    @{
+                        var presentCount = attendanceRecords.Count(a => a.Status == "Present" || a.Status == "Late");
+                        var rate = attendanceRecords.Count > 0 ? (presentCount * 100.0 / attendanceRecords.Count) : 0;
+                    }
+                    @rate.ToString("F1")%
+                </RadzenText>
+            </div>
+        </RadzenStack>
+    </RadzenCard>
+
+    @* Filter Controls *@
+    <RadzenCard class="mb-3">
+        <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" AlignItems="AlignItems.Center">
+            <RadzenLabel Text="Filter by Status:" />
+            <RadzenDropDown Value="@selectedStatus" ValueChanged="@((string val) => { selectedStatus = val; ApplyFilter(); })" 
+                            Data="@statusOptions" 
+                            Change="@ApplyFilter"
+                            Style="width: 200px;" 
+                            Placeholder="All Statuses" 
+                            AllowClear="true" />
+        </RadzenStack>
+    </RadzenCard>
+
+    @* Report Display Area *@
+    @if (!string.IsNullOrEmpty(generatedReportHtml))
+    {
+        <RadzenCard class="mb-3">
+            <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" AlignItems="AlignItems.Center" class="mb-3">
+                <RadzenText TextStyle="TextStyle.H6">Generated Report</RadzenText>
+                <RadzenButton Text="Close Report" 
+                              ButtonStyle="ButtonStyle.Light" 
+                              Icon="close" 
+                              Click="@CloseReport" />
+            </RadzenStack>
+            <div style="max-height: 600px; overflow-y: auto; border: 1px solid #ddd; padding: 20px; background: white;">
+                @((MarkupString)generatedReportHtml)
+            </div>
+        </RadzenCard>
+    }
+
+    @* Attendance Grid *@
+    <RadzenDataGrid Data="@filteredRecords" 
+                    TItem="AttendanceRecord" 
+                    AllowPaging="true" 
+                    PageSize="15"
+                    AllowSorting="true">
+        <Columns>
+            @* Date Column *@
+            <RadzenDataGridColumn TItem="AttendanceRecord" 
+                                  Property="Date" 
+                                  Title="Date"
+                                  Width="130px">
+                <Template Context="record">
+                    @record.Date.ToString("MM/dd/yyyy")
+                </Template>
+            </RadzenDataGridColumn>
+
+            @* Day Column *@
+            <RadzenDataGridColumn TItem="AttendanceRecord" 
+                                  Property="DayOfWeek" 
+                                  Title="Day"
+                                  Width="120px" />
+
+            @* Status Column *@
+            <RadzenDataGridColumn TItem="AttendanceRecord" 
+                                  Property="Status" 
+                                  Title="Status"
+                                  Width="120px">
+                <Template Context="record">
+                    <RadzenBadge BadgeStyle="@GetStatusBadgeStyle(record.Status)" 
+                                 Text="@record.Status" />
+                </Template>
+            </RadzenDataGridColumn>
+
+            @* Time In Column *@
+            <RadzenDataGridColumn TItem="AttendanceRecord" 
+                                  Property="TimeIn" 
+                                  Title="Time In"
+                                  Width="120px" />
+
+            @* Remarks Column *@
+            <RadzenDataGridColumn TItem="AttendanceRecord" 
+                                  Property="Remarks" 
+                                  Title="Remarks" />
+        </Columns>
+    </RadzenDataGrid>
+</BaseModule>
+
+@code {
+    // Dummy attendance data
+    private List<AttendanceRecord> attendanceRecords = new List<AttendanceRecord>();
+    private List<AttendanceRecord> filteredRecords = new List<AttendanceRecord>();
+    private string? selectedStatus = null;
+
+    private List<string> statusOptions = new List<string> { "Present", "Absent", "Late", "Excused" };
+
+    // Report generation fields
+    private StiReport? report;
+    private string? generatedReportHtml;
+
+    protected override void OnInitialized()
+    {
+        // Generate dummy attendance data for the past 30 days
+        var random = new Random();
+        for (int i = 0; i < 30; i++)
+        {
+            var date = DateTime.Now.AddDays(-i);
+            
+            // Skip weekends
+            if (date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday)
+                continue;
+
+            var statusRand = random.Next(100);
+            string status;
+            string timeIn;
+            string remarks;
+
+            if (statusRand < 80) // 80% present
+            {
+                status = "Present";
+                timeIn = "08:00 AM";
+                remarks = "";
+            }
+            else if (statusRand < 90) // 10% late
+            {
+                status = "Late";
+                timeIn = $"08:{random.Next(15, 45):00} AM";
+                remarks = "Arrived late";
+            }
+            else if (statusRand < 95) // 5% absent
+            {
+                status = "Absent";
+                timeIn = "-";
+                remarks = "Unexcused absence";
+            }
+            else // 5% excused
+            {
+                status = "Excused";
+                timeIn = "-";
+                remarks = "Doctor's appointment";
+            }
+
+            attendanceRecords.Add(new AttendanceRecord
+            {
+                Date = date,
+                DayOfWeek = date.ToString("dddd"),
+                Status = status,
+                TimeIn = timeIn,
+                Remarks = remarks
+            });
+        }
+
+        attendanceRecords = attendanceRecords.OrderByDescending(r => r.Date).ToList();
+        filteredRecords = attendanceRecords;
+    }
+
+    // Action buttons for filter and report
+    private RenderFragment actionButtons => 
+        @<RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+            <RadzenButton Text="Generate Report" 
+                          ButtonStyle="ButtonStyle.Primary" 
+                          Icon="description" 
+                          Click="@GenerateReport" />
+            <RadzenButton Text="Clear Filter" 
+                          ButtonStyle="ButtonStyle.Light" 
+                          Icon="filter_alt_off" 
+                          Click="@ClearFilter" />
+        </RadzenStack>;
+
+    // Apply status filter
+    private void ApplyFilter()
+    {
+        if (string.IsNullOrEmpty(selectedStatus))
+        {
+            filteredRecords = attendanceRecords;
+        }
+        else
+        {
+            filteredRecords = attendanceRecords.Where(r => r.Status == selectedStatus).ToList();
+        }
+        StateHasChanged();
+    }
+
+    // Clear filter
+    private void ClearFilter()
+    {
+        selectedStatus = null;
+        filteredRecords = attendanceRecords;
+        StateHasChanged();
+    }
+
+    // Generate attendance report
+    private async Task GenerateReport()
+    {
+        Console.WriteLine("GenerateReport method called");
+        try
+        {
+            
+            Console.WriteLine($"Converting {filteredRecords.Count} attendance records to report data");
+            
+            // Convert current attendance records to report data format
+            var reportData = filteredRecords.Select(record => new
+            {
+                Date = record.Date.ToString("MM/dd/yyyy"),
+                DayOfWeek = record.Date.ToString("dddd"),
+                Status = record.Status,
+                TimeIn = record.TimeIn?.ToString() ?? "",
+                Remarks = record.Remarks ?? ""
+            }).ToList();
+
+            Console.WriteLine($"Report data converted. Calling ReportService.GenerateAttendanceReportHtmlAsync");
+            
+            // Generate the HTML report using Stimulsoft ReportService
+            var htmlReport = await ReportService.GenerateAttendanceReportHtmlAsync(reportData);
+            
+            Console.WriteLine($"HTML report generated successfully. Length: {htmlReport?.Length ?? 0}. Displaying directly");
+            if (!string.IsNullOrEmpty(htmlReport))
+            {
+                Console.WriteLine($"HTML report preview: {htmlReport.Substring(0, Math.Min(200, htmlReport.Length))}...");
+            }
+
+            // Display the report directly in the page
+            generatedReportHtml = htmlReport;
+            StateHasChanged(); // Force UI update
+                
+            Console.WriteLine("Report displayed successfully");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error in GenerateReport: {ex}");
+            // Show error message
+            await DialogService.Alert($"Error generating report: {ex.Message}\n\nStack trace: {ex.StackTrace}", "Report Error");
+        }
+    }
+
+    // Get badge style based on status
+    private BadgeStyle GetStatusBadgeStyle(string status)
+    {
+        return status switch
+        {
+            "Present" => BadgeStyle.Success,
+            "Absent" => BadgeStyle.Danger,
+            "Late" => BadgeStyle.Warning,
+            "Excused" => BadgeStyle.Info,
+            _ => BadgeStyle.Secondary
+        };
+    }
+
+    // Close the report display
+    private void CloseReport()
+    {
+        generatedReportHtml = null;
+        StateHasChanged();
+    }
+
+    // Attendance record data model
+    private class AttendanceRecord
+    {
+        public DateTime Date { get; set; }
+        public string DayOfWeek { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string TimeIn { get; set; } = string.Empty;
+        public string Remarks { get; set; } = string.Empty;
+    }
+}
+
